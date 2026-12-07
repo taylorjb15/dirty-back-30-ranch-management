@@ -6,13 +6,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#263d2c">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Dirty Back 30">
 
 <title>Dirty Back 30 Ranch Management</title>
-
 <link rel="manifest" href="manifest.json">
-
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
@@ -44,10 +43,56 @@ main {
 
 h2 { margin-top: 25px; }
 
+.login-box, .welcome, .card {
+  background: white;
+  padding: 22px;
+  border-radius: 12px;
+  border: 1px solid #dce2d9;
+  margin-bottom: 15px;
+}
+
+.login-box {
+  max-width: 450px;
+  margin: 35px auto;
+}
+
+input {
+  width: 100%;
+  padding: 13px;
+  margin: 8px 0 15px;
+  border: 1px solid #cbd5c9;
+  border-radius: 8px;
+  font-size: 16px;
+}
+
+button {
+  background: #263d2c;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  padding: 13px 18px;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+button:disabled { opacity: .6; }
+
+.logout {
+  background: #68736a;
+  font-size: 14px;
+  padding: 9px 14px;
+}
+
+.message {
+  margin-top: 12px;
+  color: #a33;
+  overflow-wrap: anywhere;
+}
+
+.success { color: #263d2c; }
+
 .welcome {
   background: #e3ebdf;
-  padding: 20px;
-  border-radius: 12px;
 }
 
 .grid {
@@ -57,10 +102,6 @@ h2 { margin-top: 25px; }
 }
 
 .card {
-  background: white;
-  padding: 22px 15px;
-  border-radius: 12px;
-  border: 1px solid #dce2d9;
   min-height: 120px;
   box-shadow: 0 2px 5px #00000008;
 }
@@ -93,6 +134,8 @@ footer {
   color: #778078;
 }
 
+#dashboard, #appNav { display: none; }
+
 @media(max-width: 400px) {
   .grid { grid-template-columns: 1fr; }
 }
@@ -107,47 +150,77 @@ footer {
 </header>
 
 <main>
-  <section class="welcome">
-    <h2>Ranch Dashboard</h2>
-    <p>Manage your ranches, livestock, property, inventory and finances in one place.</p>
+
+  <section id="loginSection" class="login-box">
+    <h2>Ranch Login</h2>
+    <p>Sign in to access your ranch management system.</p>
+
+    <form id="loginForm">
+      <label for="email">Email Address</label>
+      <input id="email" type="email" autocomplete="username"
+        placeholder="Enter your email" required>
+
+      <label for="password">Password</label>
+      <input id="password" type="password"
+        autocomplete="current-password"
+        placeholder="Enter your password" required>
+
+      <button id="loginButton" type="submit">Sign In</button>
+    </form>
+
+    <p id="loginMessage" class="message"></p>
   </section>
 
-  <h2>Management Center</h2>
+  <section id="dashboard">
 
-  <section class="grid">
-    <div class="card">
-      <h3>🐂 Ranches</h3>
-      <p>Manage multiple ranch locations.</p>
+    <div class="welcome">
+      <h2>Ranch Dashboard</h2>
+      <p>Manage your ranches, livestock, property, inventory and finances in one place.</p>
+      <p id="userInfo"></p>
+      <button class="logout" id="logoutButton">Sign Out</button>
     </div>
 
-    <div class="card">
-      <h3>🐄 Livestock</h3>
-      <p>Track animals, counts and records.</p>
-    </div>
+    <h2>Management Center</h2>
 
-    <div class="card">
-      <h3>🌾 Property</h3>
-      <p>Manage land, equipment and assets.</p>
-    </div>
+    <section class="grid">
+      <div class="card">
+        <h3>🐂 Ranches</h3>
+        <p>Manage multiple ranch locations.</p>
+      </div>
 
-    <div class="card">
-      <h3>📦 Inventory</h3>
-      <p>Track supplies, feed and materials.</p>
-    </div>
+      <div class="card">
+        <h3>🐄 Livestock</h3>
+        <p>Track animals, counts and records.</p>
+      </div>
 
-    <div class="card">
-      <h3>💰 Finances</h3>
-      <p>Manage expenses and income.</p>
-    </div>
+      <div class="card">
+        <h3>🌾 Property</h3>
+        <p>Manage land, equipment and assets.</p>
+      </div>
 
-    <div class="card">
-      <h3>📋 Reports</h3>
-      <p>Review ranch management records.</p>
-    </div>
+      <div class="card">
+        <h3>📦 Inventory</h3>
+        <p>Track supplies, feed and materials.</p>
+      </div>
+
+      <div class="card">
+        <h3>💰 Finances</h3>
+        <p>Manage expenses and income.</p>
+      </div>
+
+      <div class="card">
+        <h3>📋 Reports</h3>
+        <p>Review ranch management records.</p>
+      </div>
+    </section>
+
+    <p id="profileMessage"></p>
+
   </section>
+
 </main>
 
-<nav>
+<nav id="appNav">
   <a href="#">🏠<br>Home</a>
   <a href="#">🐄<br>Livestock</a>
   <a href="#">🌾<br>Property</a>
@@ -157,22 +230,135 @@ footer {
 <footer>Dirty Back 30 Ranch Management</footer>
 
 <script>
-// Supabase connection
 const SUPABASE_URL = 'https://sadzmikbhlwowbgorzqt.supabase.co';
 
-const SUPABASE_KEY = 'sb_publishable_NC4kOXp_vZm7CGcO27raAA_ymSOuHHE';
+// Keep your existing sb_publishable_ key here.
+const SUPABASE_KEY = 'PASTE_YOUR_PUBLISHABLE_KEY_HERE';
 
 const supabaseClient = window.supabase.createClient(
   SUPABASE_URL,
   SUPABASE_KEY
 );
 
-console.log('Dirty Back 30: Supabase connection initialized.');
+const loginSection = document.getElementById('loginSection');
+const dashboard = document.getElementById('dashboard');
+const appNav = document.getElementById('appNav');
+const loginForm = document.getElementById('loginForm');
+const loginButton = document.getElementById('loginButton');
+const loginMessage = document.getElementById('loginMessage');
 
-// Service worker
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./sw.js");
+function showLogin(message = '') {
+  loginSection.style.display = 'block';
+  dashboard.style.display = 'none';
+  appNav.style.display = 'none';
+  loginMessage.textContent = message;
+  loginMessage.className = 'message';
+}
+
+async function showDashboard(user) {
+  loginSection.style.display = 'none';
+  dashboard.style.display = 'block';
+  appNav.style.display = 'flex';
+
+  document.getElementById('userInfo').textContent =
+    'Signed in: ' + user.email;
+
+  const profileMessage = document.getElementById('profileMessage');
+  profileMessage.textContent = '';
+
+  // Read only the signed-in user's own profile.
+  const { data, error } = await supabaseClient
+    .from('user_profiles')
+    .select('display_name, role, is_active')
+    .eq('user_id', user.id)
+    .maybeSingle();
+
+  if (error) {
+    profileMessage.textContent =
+      'Login successful. Profile details could not be loaded yet.';
+    console.error('Profile lookup:', error.message);
+    return;
+  }
+
+  if (!data || !data.is_active) {
+    profileMessage.textContent =
+      'Your account is not active. Please contact the ranch administrator.';
+    return;
+  }
+
+  document.getElementById('userInfo').textContent =
+    'Welcome, ' + (data.display_name || user.email) +
+    ' | Role: ' + data.role;
+
+  profileMessage.textContent = 'Account verified.';
+  profileMessage.className = 'success';
+}
+
+loginForm.addEventListener('submit', async function(event) {
+  event.preventDefault();
+
+  loginButton.disabled = true;
+  loginButton.textContent = 'Signing in...';
+  loginMessage.textContent = '';
+
+  const email = document.getElementById('email').value.trim();
+  const password = document.getElementById('password').value;
+
+  const { data, error } = await supabaseClient.auth.signInWithPassword({
+    email: email,
+    password: password
+  });
+
+  loginButton.disabled = false;
+  loginButton.textContent = 'Sign In';
+
+  if (error) {
+    showLogin(error.message);
+    return;
+  }
+
+  await showDashboard(data.user);
+});
+
+document.getElementById('logoutButton').addEventListener('click', async function() {
+  const { error } = await supabaseClient.auth.signOut();
+
+  if (error) {
+    alert('Sign out failed: ' + error.message);
+    return;
+  }
+
+  showLogin('You have signed out.');
+});
+
+async function initializeApp() {
+  const { data, error } = await supabaseClient.auth.getSession();
+
+  if (error) {
+    showLogin('Unable to check your login. Please refresh the page.');
+    return;
+  }
+
+  if (data.session) {
+    await showDashboard(data.session.user);
+  } else {
+    showLogin();
+  }
+}
+
+supabaseClient.auth.onAuthStateChange((event, session) => {
+  if (event === 'SIGNED_OUT') {
+    showLogin();
+  }
+});
+
+initializeApp();
+
+console.log('Dirty Back 30: Supabase authentication initialized.');
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js');
   });
 }
 </script>

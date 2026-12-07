@@ -332,10 +332,19 @@ document.getElementById('logoutButton').addEventListener('click', async function
 });
 
 async function initializeApp() {
+  async function initializeApp() {
   const { data, error } = await supabaseClient.auth.getSession();
 
   if (error) {
     showLogin('Unable to check your login. Please refresh the page.');
+    return;
+  }
+
+  // Handle password recovery sessions
+  const params = new URLSearchParams(window.location.hash.substring(1));
+
+  if (params.get('type') === 'recovery') {
+    showLogin('Password recovery link received. Please complete your password reset.');
     return;
   }
 

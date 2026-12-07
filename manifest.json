@@ -1,0 +1,12 @@
+
+{
+  "name": "Dirty Back 30 Ranch Management",
+  "short_name": "Dirty Back 30",
+  "description": "Ranch management application",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f4f5f1",
+  "theme_color": "#263d2c"
+}

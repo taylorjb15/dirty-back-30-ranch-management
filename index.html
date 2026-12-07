@@ -13,6 +13,17 @@
 <style>
 * { box-sizing: border-box; }
 
+<script>
+  const SUPABASE_URL = 'https://sadzmikbhlwowbgorzqt.supabase.co';
+  const SUPABASE_KEY = 'PASTE_YOUR_PUBLISHABLE_KEY_HERE';
+
+  const supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+  );
+
+  console.log('Dirty Back 30: Supabase connection initialized.');
+</script>
 body {
   margin: 0;
   font-family: Arial, sans-serif;

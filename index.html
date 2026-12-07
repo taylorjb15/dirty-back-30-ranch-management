@@ -3,58 +3,105 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#263d2c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Dirty Back 30">
 <title>Dirty Back 30 Ranch Management</title>
+<link rel="manifest" href="manifest.json">
+
 <style>
 * { box-sizing: border-box; }
+
 body {
   margin: 0;
   font-family: Arial, sans-serif;
   background: #f4f5f1;
   color: #26352a;
+  padding-bottom: 85px;
 }
+
 header {
   background: #263d2c;
   color: white;
-  padding: 25px 20px;
+  padding: 30px 20px 24px;
+  padding-top: max(30px, env(safe-area-inset-top));
 }
+
 header h1 { margin: 0; font-size: 25px; }
 header p { color: #d5dfd4; margin-bottom: 0; }
-main { padding: 20px; max-width: 950px; margin: auto; }
+
+main {
+  padding: 20px;
+  max-width: 950px;
+  margin: auto;
+}
+
 h2 { margin-top: 25px; }
-.grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 14px;
-}
-.card {
-  background: white;
-  padding: 22px 15px;
-  border-radius: 12px;
-  border: 1px solid #dce2d9;
-}
-.card h3 { margin: 0 0 8px; }
-.card p { color: #68736a; font-size: 14px; }
+
 .welcome {
   background: #e3ebdf;
   padding: 20px;
   border-radius: 12px;
 }
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+}
+
+.card {
+  background: white;
+  padding: 22px 15px;
+  border-radius: 12px;
+  border: 1px solid #dce2d9;
+  min-height: 120px;
+  box-shadow: 0 2px 5px #00000008;
+}
+
+.card h3 { margin: 0 0 8px; }
+.card p { color: #68736a; font-size: 14px; }
+
+nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: white;
+  border-top: 1px solid #dce2d9;
+  display: flex;
+  justify-content: space-around;
+  padding: 15px 5px max(15px, env(safe-area-inset-bottom));
+}
+
+nav a {
+  color: #263d2c;
+  text-decoration: none;
+  font-size: 13px;
+  text-align: center;
+}
+
 footer {
   text-align: center;
   padding: 25px;
   color: #778078;
 }
+
 @media(max-width: 400px) {
   .grid { grid-template-columns: 1fr; }
 }
 </style>
 </head>
+
 <body>
+
 <header>
   <h1>DIRTY BACK 30</h1>
   <p>Ranch Management System</p>
 </header>
+
 <main>
   <section class="welcome">
     <h2>Ranch Dashboard</h2>
@@ -62,33 +109,56 @@ footer {
   </section>
 
   <h2>Management Center</h2>
+
   <section class="grid">
     <div class="card">
-      <h3>Ranches</h3>
+      <h3>🐂 Ranches</h3>
       <p>Manage multiple ranch locations.</p>
     </div>
+
     <div class="card">
-      <h3>Livestock</h3>
+      <h3>🐄 Livestock</h3>
       <p>Track animals, counts and records.</p>
     </div>
+
     <div class="card">
-      <h3>Property</h3>
+      <h3>🌾 Property</h3>
       <p>Manage land, equipment and assets.</p>
     </div>
+
     <div class="card">
-      <h3>Inventory</h3>
+      <h3>📦 Inventory</h3>
       <p>Track supplies, feed and materials.</p>
     </div>
+
     <div class="card">
-      <h3>Finances</h3>
+      <h3>💰 Finances</h3>
       <p>Manage expenses and income.</p>
     </div>
+
     <div class="card">
-      <h3>Reports</h3>
+      <h3>📋 Reports</h3>
       <p>Review ranch management records.</p>
     </div>
   </section>
 </main>
+
+<nav>
+  <a href="#">🏠<br>Home</a>
+  <a href="#">🐄<br>Livestock</a>
+  <a href="#">🌾<br>Property</a>
+  <a href="#">💰<br>Finances</a>
+</nav>
+
 <footer>Dirty Back 30 Ranch Management</footer>
+
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js");
+  });
+}
+</script>
+
 </body>
 </html>

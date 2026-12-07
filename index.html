@@ -1,0 +1,94 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dirty Back 30 Ranch Management</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f4f5f1;
+  color: #26352a;
+}
+header {
+  background: #263d2c;
+  color: white;
+  padding: 25px 20px;
+}
+header h1 { margin: 0; font-size: 25px; }
+header p { color: #d5dfd4; margin-bottom: 0; }
+main { padding: 20px; max-width: 950px; margin: auto; }
+h2 { margin-top: 25px; }
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+}
+.card {
+  background: white;
+  padding: 22px 15px;
+  border-radius: 12px;
+  border: 1px solid #dce2d9;
+}
+.card h3 { margin: 0 0 8px; }
+.card p { color: #68736a; font-size: 14px; }
+.welcome {
+  background: #e3ebdf;
+  padding: 20px;
+  border-radius: 12px;
+}
+footer {
+  text-align: center;
+  padding: 25px;
+  color: #778078;
+}
+@media(max-width: 400px) {
+  .grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>DIRTY BACK 30</h1>
+  <p>Ranch Management System</p>
+</header>
+<main>
+  <section class="welcome">
+    <h2>Ranch Dashboard</h2>
+    <p>Manage your ranches, livestock, property, inventory and finances in one place.</p>
+  </section>
+
+  <h2>Management Center</h2>
+  <section class="grid">
+    <div class="card">
+      <h3>Ranches</h3>
+      <p>Manage multiple ranch locations.</p>
+    </div>
+    <div class="card">
+      <h3>Livestock</h3>
+      <p>Track animals, counts and records.</p>
+    </div>
+    <div class="card">
+      <h3>Property</h3>
+      <p>Manage land, equipment and assets.</p>
+    </div>
+    <div class="card">
+      <h3>Inventory</h3>
+      <p>Track supplies, feed and materials.</p>
+    </div>
+    <div class="card">
+      <h3>Finances</h3>
+      <p>Manage expenses and income.</p>
+    </div>
+    <div class="card">
+      <h3>Reports</h3>
+      <p>Review ranch management records.</p>
+    </div>
+  </section>
+</main>
+<footer>Dirty Back 30 Ranch Management</footer>
+</body>
+</html>

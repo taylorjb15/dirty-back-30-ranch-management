@@ -77,10 +77,16 @@ button {
 
 button:disabled { opacity: .6; }
 
-.logout {
+.secondary-button {
   background: #68736a;
-  font-size: 14px;
-  padding: 9px 14px;
+  margin-top: 10px;
+}
+
+.text-button {
+  background: none;
+  color: #263d2c;
+  padding: 12px 0;
+  text-decoration: underline;
 }
 
 .message {
@@ -91,9 +97,7 @@ button:disabled { opacity: .6; }
 
 .success { color: #263d2c; }
 
-.welcome {
-  background: #e3ebdf;
-}
+.welcome { background: #e3ebdf; }
 
 .grid {
   display: grid;
@@ -134,7 +138,9 @@ footer {
   color: #778078;
 }
 
-#dashboard, #appNav { display: none; }
+#dashboard, #appNav, #recoverySection {
+  display: none;
+}
 
 @media(max-width: 400px) {
   .grid { grid-template-columns: 1fr; }
@@ -151,13 +157,15 @@ footer {
 
 <main>
 
+  <!-- LOGIN -->
   <section id="loginSection" class="login-box">
     <h2>Ranch Login</h2>
     <p>Sign in to access your ranch management system.</p>
 
     <form id="loginForm">
       <label for="email">Email Address</label>
-      <input id="email" type="email" autocomplete="username"
+      <input id="email" type="email"
+        autocomplete="username"
         placeholder="Enter your email" required>
 
       <label for="password">Password</label>
@@ -168,16 +176,72 @@ footer {
       <button id="loginButton" type="submit">Sign In</button>
     </form>
 
+    <button class="text-button" id="forgotButton" type="button">
+      Forgot Password?
+    </button>
+
     <p id="loginMessage" class="message"></p>
   </section>
 
+  <!-- PASSWORD RESET REQUEST -->
+  <section id="forgotSection" class="login-box" style="display:none;">
+    <h2>Reset Password</h2>
+    <p>Enter your account email address. We'll send you a password-reset link.</p>
+
+    <form id="forgotForm">
+      <label for="resetEmail">Email Address</label>
+      <input id="resetEmail" type="email"
+        autocomplete="email"
+        placeholder="Enter your account email" required>
+
+      <button id="resetButton" type="submit">
+        Send Reset Link
+      </button>
+    </form>
+
+    <button class="text-button" id="backToLogin" type="button">
+      Back to Login
+    </button>
+
+    <p id="resetMessage" class="message"></p>
+  </section>
+
+  <!-- CHOOSE NEW PASSWORD -->
+  <section id="recoverySection" class="login-box">
+    <h2>Choose a New Password</h2>
+    <p>Enter and confirm your new password.</p>
+
+    <form id="recoveryForm">
+      <label for="newPassword">New Password</label>
+      <input id="newPassword" type="password"
+        autocomplete="new-password"
+        minlength="8"
+        placeholder="At least 8 characters" required>
+
+      <label for="confirmPassword">Confirm New Password</label>
+      <input id="confirmPassword" type="password"
+        autocomplete="new-password"
+        minlength="8"
+        placeholder="Enter password again" required>
+
+      <button id="updatePasswordButton" type="submit">
+        Save New Password
+      </button>
+    </form>
+
+    <p id="recoveryMessage" class="message"></p>
+  </section>
+
+  <!-- DASHBOARD -->
   <section id="dashboard">
 
     <div class="welcome">
       <h2>Ranch Dashboard</h2>
       <p>Manage your ranches, livestock, property, inventory and finances in one place.</p>
       <p id="userInfo"></p>
-      <button class="logout" id="logoutButton">Sign Out</button>
+      <button class="secondary-button" id="logoutButton">
+        Sign Out
+      </button>
     </div>
 
     <h2>Management Center</h2>
@@ -215,7 +279,6 @@ footer {
     </section>
 
     <p id="profileMessage"></p>
-
   </section>
 
 </main>
@@ -230,43 +293,80 @@ footer {
 <footer>Dirty Back 30 Ranch Management</footer>
 
 <script>
-const SUPABASE_URL = 'https://sadzmikbhlwowbgorzqt.supabase.co';
+// ===================================
+// SUPABASE CONNECTION
+// ===================================
 
-// Keep your existing sb_publishable_ key here.
-const SUPABASE_KEY = 'sb_publishable_NC4kOXp_vZm7CGcO27raAA_ymSOuHHE';
+const SUPABASE_URL =
+  'https://sadzmikbhlwowbgorzqt.supabase.co';
+
+const SUPABASE_KEY =
+  'sb_publishable_NC4kOXp_vZm7CGcO27raAA_ymSOuHHE';
 
 const supabaseClient = window.supabase.createClient(
   SUPABASE_URL,
   SUPABASE_KEY
 );
 
+// ===================================
+// PAGE ELEMENTS
+// ===================================
+
 const loginSection = document.getElementById('loginSection');
+const forgotSection = document.getElementById('forgotSection');
+const recoverySection = document.getElementById('recoverySection');
 const dashboard = document.getElementById('dashboard');
 const appNav = document.getElementById('appNav');
+
 const loginForm = document.getElementById('loginForm');
 const loginButton = document.getElementById('loginButton');
 const loginMessage = document.getElementById('loginMessage');
 
-function showLogin(message = '') {
-  loginSection.style.display = 'block';
+let recoveryMode = false;
+
+// ===================================
+// SCREEN CONTROL
+// ===================================
+
+function hideAllScreens() {
+  loginSection.style.display = 'none';
+  forgotSection.style.display = 'none';
+  recoverySection.style.display = 'none';
   dashboard.style.display = 'none';
   appNav.style.display = 'none';
+}
+
+function showLogin(message = '') {
+  hideAllScreens();
+  loginSection.style.display = 'block';
   loginMessage.textContent = message;
   loginMessage.className = 'message';
 }
 
+function showForgot() {
+  hideAllScreens();
+  forgotSection.style.display = 'block';
+}
+
+function showRecovery(message = '') {
+  hideAllScreens();
+  recoverySection.style.display = 'block';
+  document.getElementById('recoveryMessage').textContent = message;
+  recoveryMode = true;
+}
+
 async function showDashboard(user) {
-  loginSection.style.display = 'none';
+  hideAllScreens();
+
   dashboard.style.display = 'block';
   appNav.style.display = 'flex';
 
-  document.getElementById('userInfo').textContent =
-    'Signed in: ' + user.email;
-
+  const userInfo = document.getElementById('userInfo');
   const profileMessage = document.getElementById('profileMessage');
+
+  userInfo.textContent = 'Signed in: ' + user.email;
   profileMessage.textContent = '';
 
-  // Read only the signed-in user's own profile.
   const { data, error } = await supabaseClient
     .from('user_profiles')
     .select('display_name, role, is_active')
@@ -282,17 +382,21 @@ async function showDashboard(user) {
 
   if (!data || !data.is_active) {
     profileMessage.textContent =
-      'Your account is not active. Please contact the ranch administrator.';
+      'Your account is not active. Contact the ranch administrator.';
     return;
   }
 
-  document.getElementById('userInfo').textContent =
+  userInfo.textContent =
     'Welcome, ' + (data.display_name || user.email) +
     ' | Role: ' + data.role;
 
   profileMessage.textContent = 'Account verified.';
   profileMessage.className = 'success';
 }
+
+// ===================================
+// LOGIN
+// ===================================
 
 loginForm.addEventListener('submit', async function(event) {
   event.preventDefault();
@@ -305,8 +409,8 @@ loginForm.addEventListener('submit', async function(event) {
   const password = document.getElementById('password').value;
 
   const { data, error } = await supabaseClient.auth.signInWithPassword({
-    email: email,
-    password: password
+    email,
+    password
   });
 
   loginButton.disabled = false;
@@ -320,31 +424,171 @@ loginForm.addEventListener('submit', async function(event) {
   await showDashboard(data.user);
 });
 
-document.getElementById('logoutButton').addEventListener('click', async function() {
-  const { error } = await supabaseClient.auth.signOut();
+// ===================================
+// FORGOT PASSWORD
+// ===================================
 
-  if (error) {
-    alert('Sign out failed: ' + error.message);
+document.getElementById('forgotButton')
+  .addEventListener('click', showForgot);
+
+document.getElementById('backToLogin')
+  .addEventListener('click', () => showLogin());
+
+document.getElementById('forgotForm')
+  .addEventListener('submit', async function(event) {
+    event.preventDefault();
+
+    const button = document.getElementById('resetButton');
+    const message = document.getElementById('resetMessage');
+    const email = document.getElementById('resetEmail').value.trim();
+
+    button.disabled = true;
+    button.textContent = 'Sending...';
+    message.textContent = '';
+
+    const redirectUrl =
+      window.location.origin + window.location.pathname;
+
+    const { error } =
+      await supabaseClient.auth.resetPasswordForEmail(email, {
+        redirectTo: redirectUrl
+      });
+
+    button.disabled = false;
+    button.textContent = 'Send Reset Link';
+
+    if (error) {
+      message.textContent = error.message;
+      return;
+    }
+
+    message.className = 'message success';
+    message.textContent =
+      'If the account is registered, a password-reset email will be sent. Check your inbox.';
+  });
+
+// ===================================
+// SAVE NEW PASSWORD
+// ===================================
+
+document.getElementById('recoveryForm')
+  .addEventListener('submit', async function(event) {
+    event.preventDefault();
+
+    const button = document.getElementById('updatePasswordButton');
+    const message = document.getElementById('recoveryMessage');
+
+    const password =
+      document.getElementById('newPassword').value;
+
+    const confirmation =
+      document.getElementById('confirmPassword').value;
+
+    if (password.length < 8) {
+      message.textContent =
+        'Your password must be at least 8 characters.';
+      return;
+    }
+
+    if (password !== confirmation) {
+      message.textContent = 'The passwords do not match.';
+      return;
+    }
+
+    button.disabled = true;
+    button.textContent = 'Saving...';
+
+    const { error } = await supabaseClient.auth.updateUser({
+      password: password
+    });
+
+    button.disabled = false;
+    button.textContent = 'Save New Password';
+
+    if (error) {
+      message.textContent = error.message;
+      return;
+    }
+
+    recoveryMode = false;
+    message.className = 'message success';
+    message.textContent =
+      'Password updated successfully. You can now sign in with your new password.';
+
+    await supabaseClient.auth.signOut();
+
+    document.getElementById('recoveryForm').reset();
+    showLogin('Your password has been updated. Please sign in.');
+  });
+
+// ===================================
+// LOGOUT
+// ===================================
+
+document.getElementById('logoutButton')
+  .addEventListener('click', async function() {
+    const { error } = await supabaseClient.auth.signOut();
+
+    if (error) {
+      alert('Sign out failed: ' + error.message);
+      return;
+    }
+
+    recoveryMode = false;
+    showLogin('You have signed out.');
+  });
+
+// ===================================
+// AUTHENTICATION EVENTS
+// ===================================
+
+supabaseClient.auth.onAuthStateChange(
+  async function(event, session) {
+
+    if (event === 'PASSWORD_RECOVERY') {
+      showRecovery();
+      return;
+    }
+
+    if (event === 'SIGNED_OUT') {
+      recoveryMode = false;
+      showLogin();
+      return;
+    }
+
+    if (event === 'SIGNED_IN' && session && !recoveryMode) {
+      await showDashboard(session.user);
+    }
+  }
+);
+
+// ===================================
+// INITIALIZE APP
+// ===================================
+
+async function initializeApp() {
+  const params = new URLSearchParams(
+    window.location.hash.substring(1)
+  );
+
+  if (params.get('error')) {
+    showLogin(
+      params.get('error_description') ||
+      'The recovery link could not be used. Request another reset email.'
+    );
     return;
   }
 
-  showLogin('You have signed out.');
-});
+  if (params.get('type') === 'recovery') {
+    showRecovery('Enter your new password below.');
+    return;
+  }
 
-async function initializeApp() {
-  async function initializeApp() {
-  const { data, error } = await supabaseClient.auth.getSession();
+  const { data, error } =
+    await supabaseClient.auth.getSession();
 
   if (error) {
     showLogin('Unable to check your login. Please refresh the page.');
-    return;
-  }
-
-  // Handle password recovery sessions
-  const params = new URLSearchParams(window.location.hash.substring(1));
-
-  if (params.get('type') === 'recovery') {
-    showLogin('Password recovery link received. Please complete your password reset.');
     return;
   }
 
@@ -355,21 +599,19 @@ async function initializeApp() {
   }
 }
 
-supabaseClient.auth.onAuthStateChange((event, session) => {
-  if (event === 'SIGNED_OUT') {
-    showLogin();
-  }
-});
-
 initializeApp();
 
-console.log('Dirty Back 30: Supabase authentication initialized.');
+// ===================================
+// SERVICE WORKER
+// ===================================
 
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('./sw.js');
   });
 }
+
+console.log('Dirty Back 30 authentication initialized.');
 </script>
 
 </body>

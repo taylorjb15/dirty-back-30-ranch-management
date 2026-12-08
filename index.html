@@ -15,144 +15,87 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
-* { box-sizing: border-box; }
 
-body {
-  margin: 0;
-  font-family: Arial, sans-serif;
-  background: #f4f5f1;
-  color: #26352a;
-  padding-bottom: 85px;
-}
+:root{--pine:#17251c;--forest:#263d2c;--moss:#647653;--sage:#e4eadf;--cream:#f5f2e9;--paper:#fffefa;--brass:#bd9250;--ink:#202820;--muted:#737b70;--line:#e4e2d8;--shadow:0 12px 32px #14221812}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:var(--cream);color:var(--ink);padding-bottom:90px}
+header{position:relative;overflow:hidden;background:linear-gradient(115deg,#142219,#263d2c 65%,#40543a);color:white;padding:20px 22px 34px;padding-top:max(20px,env(safe-area-inset-top))}
+header:after{content:"";position:absolute;width:290px;height:290px;border:1px solid #ffffff20;border-radius:50%;right:-110px;top:-155px;box-shadow:0 0 0 25px #ffffff09,0 0 0 52px #ffffff06;pointer-events:none}
+.header-inner{max-width:1050px;margin:auto;position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.brand-logo{width:53px;height:53px;object-fit:contain;background:white;border-radius:12px;padding:4px}
+.brand-name{font: bold 18px Georgia,serif;letter-spacing:1.5px}
+.brand-sub{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:#d8e0d3;margin-top:4px}
+.header-chip{border:1px solid #ffffff35;background:#ffffff15;color:white;border-radius:999px;padding:9px 12px;font-size:11px}
+.hero{max-width:1050px;margin:30px auto 0;position:relative;z-index:1}
+.eyebrow{color:#dfbd83;text-transform:uppercase;letter-spacing:2.4px;font-size:10px;font-weight:bold}
+.hero h1{font:normal clamp(30px,6vw,48px)/1.08 Georgia,serif;margin:9px 0}
+.hero p{font-size:13px;line-height:1.6;color:#d7dfd3;max-width:550px;margin:0}
+main{max-width:1050px;margin:auto;padding:20px}
+h2{color:var(--pine);font-family:Georgia,serif}
+.login-box,.welcome,.card{background:var(--paper);padding:22px;border-radius:15px;border:1px solid var(--line);margin-bottom:15px;box-shadow:0 4px 16px #17251c08}
+.login-box{max-width:450px;margin:35px auto}
+input{width:100%;padding:13px;margin:8px 0 15px;border:1px solid #cbd5c9;border-radius:8px;font-size:16px}
+button{background:var(--forest);color:white;border:0;border-radius:9px;padding:13px 18px;font-size:15px;cursor:pointer}
+button:disabled{opacity:.6}
+.secondary-button{background:#68736a;margin-top:10px}
+.text-button{background:none;color:var(--forest);padding:12px 0;text-decoration:underline}
+.message{margin-top:12px;color:#a33;overflow-wrap:anywhere}
+.success{color:#32633b}
+.welcome{background:#e8eee3}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.card{min-height:120px}
+.card h3{margin:0 0 8px}.card p{color:var(--muted);font-size:13px}
+#dashboard{display:none}
+#appNav{display:none;position:fixed;z-index:5;bottom:0;left:0;right:0;background:#fffefaed;backdrop-filter:blur(12px);border-top:1px solid var(--line);justify-content:space-around;padding:11px 5px max(11px,env(safe-area-inset-bottom))}
+#appNav a{color:var(--forest);text-decoration:none;font-size:10px;text-align:center;font-weight:bold;min-width:55px}
+#appNav a span{display:block;font-size:19px;margin-bottom:3px}
+footer{text-align:center;padding:25px;color:#778078;font-size:10px;letter-spacing:1px;text-transform:uppercase}
+.ranch-panel{background:var(--paper);border:1px solid var(--line);border-radius:17px;padding:16px;box-shadow:var(--shadow);margin:8px 0 23px}
+.panel-kicker{font-size:10px;color:var(--muted);letter-spacing:1.7px;text-transform:uppercase;font-weight:bold}
+.ranch-select{width:100%;margin:10px 0 0;border:1px solid var(--line);border-radius:9px;background:#fff;padding:12px;color:var(--pine);font-size:14px}
+.ranch-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px;margin-top:14px}
+.ranch-choice{border:1px solid var(--line);background:#fff;border-radius:13px;min-height:137px;padding:12px 7px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:var(--pine);transition:.18s}
+.ranch-choice.active{border:2px solid var(--brass);background:#fbf8ef}
+.ranch-choice img{width:100%;height:70px;object-fit:contain;margin-bottom:8px}
+.ranch-choice strong{font: bold 12px Georgia,serif}
+.ranch-choice small{font-size:9px;color:var(--muted);margin-top:4px}
+.section-title{display:flex;justify-content:space-between;align-items:end;gap:10px;margin:24px 0 13px}
+.section-title h2{font-size:21px;margin:0}.section-title p{font-size:11px;color:var(--muted);margin:5px 0 0}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stat{background:linear-gradient(140deg,#fff,#f8f7f0);border:1px solid var(--line);border-radius:12px;padding:13px}
+.stat span{font-size:9px;color:var(--muted);letter-spacing:1px;text-transform:uppercase}
+.stat strong{display:block;font: bold 19px Georgia,serif;color:var(--pine);margin-top:6px}
+.stat small{font-size:9px;color:var(--muted)}
+.module-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.module-card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:16px;min-height:145px;box-shadow:0 4px 14px #17251c08}
+.module-icon{width:38px;height:38px;border-radius:11px;background:#e8eee3;display:grid;place-items:center;font-size:20px;margin-bottom:11px}
+.module-card h3{font: bold 15px Georgia,serif;margin:0 0 6px;color:var(--pine)}
+.module-card p{font-size:11px;line-height:1.45;color:var(--muted);margin:0}
+.module-status{display:inline-block;margin-top:10px;color:#8b6b35;font-size:9px;text-transform:uppercase;letter-spacing:1px;font-weight:bold}
+.feature-banner{margin-top:17px;border-radius:15px;padding:19px;background:linear-gradient(110deg,#293f2d,#43583b);color:#fff}
+.feature-banner h3{font:20px Georgia,serif;margin:0 0 6px}.feature-banner p{font-size:11px;color:#d8e0d3;margin:0;line-height:1.5}
+@media(max-width:650px){header{padding-left:16px;padding-right:16px}.brand-logo{width:45px;height:45px}.brand-name{font-size:15px}.brand-sub{font-size:8px}.header-chip{font-size:9px;padding:8px}.hero{margin-top:25px}.hero h1{font-size:34px}main{padding:14px}.ranch-grid{gap:7px}.ranch-choice{min-height:122px;padding:8px 4px}.ranch-choice img{height:58px}.ranch-choice strong{font-size:10px}.module-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.module-card{padding:13px;min-height:140px}.module-card h3{font-size:13px}.stats{gap:7px}.stat{padding:10px 8px}.stat strong{font-size:16px}}
+@media(max-width:360px){.ranch-grid{grid-template-columns:1fr}.ranch-choice{min-height:100px}.ranch-choice img{height:50px}.grid{grid-template-columns:1fr}}
 
-header {
-  background: #263d2c;
-  color: white;
-  padding: 30px 20px 24px;
-  padding-top: max(30px, env(safe-area-inset-top));
-}
-
-header h1 { margin: 0; font-size: 25px; }
-header p { color: #d5dfd4; margin-bottom: 0; }
-
-main {
-  padding: 20px;
-  max-width: 950px;
-  margin: auto;
-}
-
-h2 { margin-top: 25px; }
-
-.login-box, .welcome, .card {
-  background: white;
-  padding: 22px;
-  border-radius: 12px;
-  border: 1px solid #dce2d9;
-  margin-bottom: 15px;
-}
-
-.login-box {
-  max-width: 450px;
-  margin: 35px auto;
-}
-
-input {
-  width: 100%;
-  padding: 13px;
-  margin: 8px 0 15px;
-  border: 1px solid #cbd5c9;
-  border-radius: 8px;
-  font-size: 16px;
-}
-
-button {
-  background: #263d2c;
-  color: white;
-  border: none;
-  border-radius: 8px;
-  padding: 13px 18px;
-  font-size: 16px;
-  cursor: pointer;
-}
-
-button:disabled { opacity: .6; }
-
-.secondary-button {
-  background: #68736a;
-  margin-top: 10px;
-}
-
-.text-button {
-  background: none;
-  color: #263d2c;
-  padding: 12px 0;
-  text-decoration: underline;
-}
-
-.message {
-  margin-top: 12px;
-  color: #a33;
-  overflow-wrap: anywhere;
-}
-
-.success { color: #263d2c; }
-
-.welcome { background: #e3ebdf; }
-
-.grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 14px;
-}
-
-.card {
-  min-height: 120px;
-  box-shadow: 0 2px 5px #00000008;
-}
-
-.card h3 { margin: 0 0 8px; }
-.card p { color: #68736a; font-size: 14px; }
-
-nav {
-  position: fixed;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  background: white;
-  border-top: 1px solid #dce2d9;
-  display: flex;
-  justify-content: space-around;
-  padding: 15px 5px max(15px, env(safe-area-inset-bottom));
-}
-
-nav a {
-  color: #263d2c;
-  text-decoration: none;
-  font-size: 13px;
-  text-align: center;
-}
-
-footer {
-  text-align: center;
-  padding: 25px;
-  color: #778078;
-}
-
-#dashboard, #appNav, #recoverySection {
-  display: none;
-}
-
-@media(max-width: 400px) {
-  .grid { grid-template-columns: 1fr; }
-}
 </style>
 </head>
 
 <body>
 
 <header>
-  <h1>DIRTY BACK 30</h1>
-  <p>Ranch Management System</p>
+  <div class="header-inner">
+    <div class="brand">
+      <img class="brand-logo" src="dirty-back-30.webp.png" alt="Dirty Back 30 Ranch logo">
+      <div><div class="brand-name">DIRTY BACK 30</div><div class="brand-sub">Ranch Management</div></div>
+    </div>
+    <div class="header-chip">THREE RANCHES · ONE PLACE</div>
+  </div>
+  <div class="hero">
+    <div class="eyebrow">Built for the land. Ready for the work.</div>
+    <h1>Manage the work.<br>Mind the details.</h1>
+    <p>Your central place for livestock, property, equipment, inventory and ranch finances across all three operations.</p>
+  </div>
 </header>
 
 <main>
@@ -234,60 +177,73 @@ footer {
 
   <!-- DASHBOARD -->
   <section id="dashboard">
-
     <div class="welcome">
-      <h2>Ranch Dashboard</h2>
-      <p>Manage your ranches, livestock, property, inventory and finances in one place.</p>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+        <div><div class="panel-kicker">Ranch operations center</div><h2 style="margin:7px 0">Welcome to the ranch.</h2></div>
+        <button class="secondary-button" id="logoutButton">Sign Out</button>
+      </div>
       <p id="userInfo"></p>
-      <button class="secondary-button" id="logoutButton">
-        Sign Out
-      </button>
+      <p id="profileMessage"></p>
     </div>
 
-    <h2>Management Center</h2>
-
-    <section class="grid">
-      <div class="card">
-        <h3>🐂 Ranches</h3>
-        <p>Manage multiple ranch locations.</p>
-      </div>
-
-      <div class="card">
-        <h3>🐄 Livestock</h3>
-        <p>Track animals, counts and records.</p>
-      </div>
-
-      <div class="card">
-        <h3>🌾 Property</h3>
-        <p>Manage land, equipment and assets.</p>
-      </div>
-
-      <div class="card">
-        <h3>📦 Inventory</h3>
-        <p>Track supplies, feed and materials.</p>
-      </div>
-
-      <div class="card">
-        <h3>💰 Finances</h3>
-        <p>Manage expenses and income.</p>
-      </div>
-
-      <div class="card">
-        <h3>📋 Reports</h3>
-        <p>Review ranch management records.</p>
+    <section class="ranch-panel">
+      <div class="panel-kicker">Your ranch workspace</div>
+      <select id="ranchSelect" class="ranch-select" aria-label="Select ranch workspace">
+        <option value="all">All Ranches — Combined View</option>
+        <option value="db30">Dirty Back 30 Ranch</option>
+        <option value="dnr">DNR Ranch</option>
+        <option value="rusty">Rusty Acres Ranch</option>
+      </select>
+      <div class="ranch-grid">
+        <button type="button" class="ranch-choice" data-ranch="db30">
+          <img src="dirty-back-30.webp.png" alt="Dirty Back 30 Ranch logo">
+          <strong>Dirty Back 30</strong><small>Ranch workspace</small>
+        </button>
+        <button type="button" class="ranch-choice" data-ranch="dnr">
+          <img src="dnr-ranch.webp.png" alt="DNR Ranch logo">
+          <strong>DNR Ranch</strong><small>Ranch workspace</small>
+        </button>
+        <button type="button" class="ranch-choice" data-ranch="rusty">
+          <img src="rusty-acres.webp.png" alt="Rusty Acres Ranch logo">
+          <strong>Rusty Acres</strong><small>Ranch workspace</small>
+        </button>
       </div>
     </section>
 
-    <p id="profileMessage"></p>
+    <div class="section-title">
+      <div><h2 id="workspaceTitle">All Ranches Overview</h2><p>Choose a workspace to focus your operation.</p></div>
+    </div>
+    <div class="stats">
+      <div class="stat"><span>Ranches</span><strong id="ranchCount">3</strong><small>Connected operations</small></div>
+      <div class="stat"><span>Dashboard</span><strong>Ready</strong><small>Management center</small></div>
+      <div class="stat"><span>Selected</span><strong id="selectedCount">All</strong><small>Current workspace</small></div>
+    </div>
+
+    <div class="section-title"><div><h2>Management Center</h2><p>Core ranch workspaces.</p></div></div>
+    <section class="module-grid">
+      <div class="module-card"><div class="module-icon">🐂</div><h3>Cattle & Livestock</h3><p>Animal profiles, ownership, weight history and records.</p><span class="module-status">Module planned</span></div>
+      <div class="module-card"><div class="module-icon">🐄</div><h3>Breeding & Calving</h3><p>Breeding groups, pregnancy checks and calving records.</p><span class="module-status">Module planned</span></div>
+      <div class="module-card"><div class="module-icon">🩺</div><h3>Herd Health</h3><p>Vaccinations, treatments, medications and vet visits.</p><span class="module-status">Module planned</span></div>
+      <div class="module-card"><div class="module-icon">💵</div><h3>Livestock Sales</h3><p>Sale weights, prices, expenses and ownership payouts.</p><span class="module-status">Module planned</span></div>
+      <div class="module-card"><div class="module-icon">🌾</div><h3>Ranch Maps & Fencing</h3><p>Pastures, boundaries, fence condition and repairs.</p><span class="module-status">Module planned</span></div>
+      <div class="module-card"><div class="module-icon">📦</div><h3>Hay & Materials</h3><p>Feed, hay, fence supplies and inventory movements.</p><span class="module-status">Module planned</span></div>
+      <div class="module-card"><div class="module-icon">🚜</div><h3>Equipment</h3><p>Tractors, trucks, trailers, maintenance and shared use.</p><span class="module-status">Module planned</span></div>
+      <div class="module-card"><div class="module-icon">🛠️</div><h3>Projects & Improvements</h3><p>Fence work, property improvements, labor and materials.</p><span class="module-status">Module planned</span></div>
+      <div class="module-card"><div class="module-icon">🔁</div><h3>Ranch Transfers</h3><p>Track shared cattle, hay, materials, equipment and labor.</p><span class="module-status">Module planned</span></div>
+      <div class="module-card"><div class="module-icon">💰</div><h3>Financials</h3><p>Separate ranch books, expenses, revenue and reports.</p><span class="module-status">Module planned</span></div>
+      <div class="module-card"><div class="module-icon">📋</div><h3>Tasks & Reminders</h3><p>Keep daily work, follow-ups and maintenance organized.</p><span class="module-status">Module planned</span></div>
+      <div class="module-card"><div class="module-icon">📊</div><h3>Reports</h3><p>Review ranch-specific records and combined summaries.</p><span class="module-status">Module planned</span></div>
+    </section>
+    <div class="feature-banner"><h3>Three ranches. One management center.</h3><p>Land and financial records remain separate for each ranch. Shared resources can be tracked between operations.</p></div>
   </section>
 
 </main>
 
 <nav id="appNav">
-  <a href="#">🏠<br>Home</a>
-  <a href="#">🐄<br>Livestock</a>
-  <a href="#">🌾<br>Property</a>
-  <a href="#">💰<br>Finances</a>
+  <a href="#"><span>⌂</span>Home</a>
+  <a href="#"><span>🐄</span>Livestock</a>
+  <a href="#"><span>🌾</span>Property</a>
+  <a href="#"><span>💰</span>Finances</a>
 </nav>
 
 <footer>Dirty Back 30 Ranch Management</footer>
@@ -561,6 +517,35 @@ supabaseClient.auth.onAuthStateChange(
     }
   }
 );
+
+
+// ===================================
+// RANCH WORKSPACE SELECTOR (UI ONLY)
+// This changes the selected workspace display only.
+// It does not yet filter database queries.
+// ===================================
+const ranchLabels = {
+  all: 'All Ranches Overview',
+  db30: 'Dirty Back 30 Ranch',
+  dnr: 'DNR Ranch',
+  rusty: 'Rusty Acres Ranch'
+};
+
+function setRanchWorkspace(value) {
+  document.getElementById('ranchSelect').value = value;
+  document.getElementById('workspaceTitle').textContent = ranchLabels[value];
+  document.getElementById('ranchCount').textContent = value === 'all' ? '3' : '1';
+  document.getElementById('selectedCount').textContent = value === 'all' ? 'All' : '1 Ranch';
+  document.querySelectorAll('.ranch-choice').forEach(choice => {
+    choice.classList.toggle('active', choice.dataset.ranch === value);
+  });
+}
+document.getElementById('ranchSelect').addEventListener('change', event => {
+  setRanchWorkspace(event.target.value);
+});
+document.querySelectorAll('.ranch-choice').forEach(choice => {
+  choice.addEventListener('click', () => setRanchWorkspace(choice.dataset.ranch));
+});
 
 // ===================================
 // INITIALIZE APP

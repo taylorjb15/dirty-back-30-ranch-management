@@ -1,0 +1,84 @@
+DIRTY BACK 30 RANCH MANAGEMENT APP BRANDING AND HOMEPAGE UPDATE
+REQUIREMENTS
+
+Purpose Update the existing Dirty Back 30 Ranch Management application
+to use the three existing ranch logos and provide a more polished,
+visually engaging homepage. Keep the application mobile-first while
+supporting desktop and tablet layouts.
+
+RANCH LOGOS Use the three supplied logo image files as the official
+ranch logos. Preserve each original logo artwork and proportions; do not
+redraw, recolor, crop important details, or substitute a generated logo.
+
+Map the supplied logos in upload order: 1. Dirty Back 30 Ranch — first
+uploaded logo (rust-colored DB30 monogram with star). 2. DNR Ranch —
+second uploaded logo (silver DNR monogram with RANCH text). 3. Rusty
+Acres Ranch — third uploaded logo (rust-colored RA monogram and Rusty
+Acres Ranch text).
+
+Branding behavior - When a user selects an individual ranch, display
+that ranch’s corresponding logo in the app header and ranch overview. -
+When “All Ranches” is selected, display a unified Dirty Back 30 Ranch
+Management identity. The three ranch logos may appear together in a
+compact brand area, clearly identifying the three properties managed by
+the application. - Use the logos consistently on ranch-specific
+dashboard cards, ranch profile pages, and relevant reports. - Provide
+sensible image sizing for desktop and mobile. Use contain-style scaling
+so the full logo remains visible. - Keep the original logo files in the
+project’s public/static assets folder and use clear filenames:
+dirty-back-30-ranch-logo dnr-ranch-logo rusty-acres-ranch-logo - If the
+supplied files are WebP, retain them unless the project requires another
+format. Do not replace the originals.
+
+HOMEPAGE / DASHBOARD DESIGN Replace a plain, tab-only landing page with
+a more engaging ranch-management dashboard. - Create a strong visual
+header featuring the active ranch logo, application name, and current
+ranch selection. - Keep the ranch selector prominent and easy to use on
+a phone. - Use attractive dashboard cards with clear icons, concise
+labels, and useful summary information. - Include quick-action shortcuts
+for common tasks such as Add Animal, Record Calving, Log Treatment,
+Record Sale, Add Expense, Inventory Use, New Project, and Ranch
+Transfer. - Include overview sections for livestock, breeding/calving,
+health reminders, hay/feed, materials, equipment, active projects,
+upcoming tasks, and recent activity. - Use charts or compact visual
+indicators where they make information easier to understand. - Make the
+design feel polished and modern while retaining a rugged western/ranch
+character. Use a restrained palette that complements the supplied logos,
+with dark charcoal, warm rust/copper, neutral light backgrounds, and
+readable contrast. - Avoid excessive decoration. The interface must
+remain practical and easy to read in bright outdoor conditions. - Use
+responsive layouts that work well on iPhone, Android, tablet, and
+desktop. - Do not populate the live dashboard with invented ranch
+statistics. Show empty states or clearly labeled sample/demo data until
+real records exist.
+
+MULTI-RANCH FUNCTIONALITY The application manages: - Dirty Back 30
+Ranch - DNR Ranch - Rusty Acres Ranch
+
+The ranch selector must support: - All Ranches - Dirty Back 30 Ranch -
+DNR Ranch - Rusty Acres Ranch
+
+Selecting a ranch should filter the dashboard and all ranch-specific
+modules to that ranch. “All Ranches” should show combined totals without
+changing the underlying ranch ownership or records.
+
+ADMINISTRATOR ACCESS Support multiple administrator accounts. Do not
+design the application around a single hard-coded administrator. - Allow
+more than one user to have the Administrator role. - Administrators
+should have the same administrative capabilities. - Keep user
+administration available for a later implementation phase. - For the
+current development phase, do not block the visual homepage or normal
+app development on login, role permissions, or access-control
+workflows. - Do not remove or weaken existing database security policies
+as a shortcut. Authentication and permissions can be completed in a
+later phase.
+
+IMPORTANT IMPLEMENTATION NOTES - Inspect the existing project structure
+and reuse its current framework and components where practical. - Do not
+rebuild or delete existing database tables or ranch records as part of
+this visual update. - Do not run destructive database migrations for
+logo or homepage changes. - Keep existing application functionality
+working while updating the branding and dashboard. - Store the three
+logos as separate assets; do not combine them into one image. - Keep the
+implementation suitable for a mobile-first web application that can be
+installed on a phone.

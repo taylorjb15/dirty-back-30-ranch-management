@@ -4,575 +4,666 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#70452e">
+<meta name="theme-color" content="#70452b">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Dirty Back 30">
 <title>Dirty Back 30 Ranch Management</title>
 <link rel="manifest" href="manifest.json">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
 :root {
-  --leather:#70452e;
-  --dark:#42291d;
-  --brown:#986747;
-  --tan:#d7b991;
-  --cream:#f5ecdd;
+  --brown:#70452b;
+  --dark:#42291c;
+  --leather:#986b48;
+  --tan:#d6b58b;
+  --cream:#f5efe4;
   --paper:#fffaf1;
-  --gold:#bd9250;
-  --ink:#38271e;
-  --muted:#806e5e;
-  --line:#e0cfb9;
+  --brass:#b68a48;
+  --ink:#33271e;
+  --muted:#817365;
+  --line:#e3d5c2;
 }
-*{box-sizing:border-box}
-body{
+* { box-sizing:border-box; }
+body {
   margin:0;
-  font-family:Arial,sans-serif;
   background:var(--cream);
   color:var(--ink);
+  font-family:Arial,sans-serif;
   padding-bottom:35px;
 }
-header{
-  background:linear-gradient(135deg,#38251b,#70452e 65%,#986747);
+header {
+  background:linear-gradient(130deg,#382319,#70452b 65%,#986b48);
   color:white;
-  padding:22px 17px 30px;
-  padding-top:max(22px,env(safe-area-inset-top));
-  border-bottom:5px solid var(--gold);
+  padding:22px 18px 30px;
+  border-bottom:5px solid var(--brass);
 }
-.header-inner{
-  max-width:950px;
+.header-inner {
+  max-width:1000px;
   margin:auto;
   display:flex;
   align-items:center;
-  gap:13px;
+  gap:14px;
 }
-.brand-logo{
+.brand-logo {
   width:60px;
   height:60px;
   object-fit:contain;
-  background:white;
-  border-radius:10px;
-  padding:3px;
+  background:#fffaf1;
+  border-radius:12px;
+  padding:4px;
 }
-.brand-name{
+.brand-name {
   font:bold 19px Georgia,serif;
   letter-spacing:1px;
 }
-.brand-sub{
+.brand-sub {
+  color:#ead8c1;
   font-size:10px;
   letter-spacing:2px;
   margin-top:5px;
-  color:#ead7bd;
   text-transform:uppercase;
 }
-.hero{
-  max-width:950px;
-  margin:25px auto 0;
+.hero {
+  max-width:1000px;
+  margin:27px auto 0;
 }
-.hero h1{
-  font:normal 34px Georgia,serif;
-  margin:8px 0;
+.hero small {
+  color:#e5c99e;
+  letter-spacing:2px;
+  text-transform:uppercase;
 }
-.hero p{
-  color:#ead8c4;
+.hero h1 {
+  font:normal 35px Georgia,serif;
+  margin:9px 0;
+}
+.hero p {
+  color:#eadfd2;
   font-size:13px;
-  line-height:1.6;
+  line-height:1.5;
+  max-width:520px;
 }
-main{
-  max-width:950px;
-  padding:16px;
+main {
+  max-width:1000px;
   margin:auto;
+  padding:18px;
 }
-h2,h3{font-family:Georgia,serif}
-h2{color:var(--dark)}
-.panel{
+h2 {
+  font: bold 22px Georgia,serif;
+  color:var(--dark);
+  margin:0 0 12px;
+}
+.section-heading {
+  margin:25px 0 12px;
+}
+.section-heading p {
+  font-size:12px;
+  color:var(--muted);
+  margin:4px 0;
+}
+.panel {
   background:var(--paper);
   border:1px solid var(--line);
   border-radius:15px;
   padding:17px;
-  margin-bottom:16px;
-  box-shadow:0 5px 15px #42291d12;
+  margin-bottom:17px;
+  box-shadow:0 4px 14px #42291c0c;
 }
-.kicker{
-  font-size:10px;
-  font-weight:bold;
-  letter-spacing:1.7px;
-  text-transform:uppercase;
-  color:var(--muted);
-}
-.ranch-grid{
+.ranch-grid {
   display:grid;
   grid-template-columns:repeat(3,minmax(0,1fr));
-  gap:9px;
-  margin-top:14px;
+  gap:10px;
 }
-.ranch-choice{
-  background:#fff;
-  color:var(--ink);
+.ranch-choice {
+  background:white;
   border:1px solid var(--line);
   border-radius:12px;
   padding:10px 5px;
-  min-height:115px;
+  min-height:125px;
+  color:var(--dark);
   display:flex;
   flex-direction:column;
   align-items:center;
   justify-content:center;
+  cursor:pointer;
 }
-.ranch-choice.active{
-  border:2px solid var(--gold);
-  background:#f6ead8;
+.ranch-choice.active {
+  border:2px solid var(--brass);
+  background:#f8edda;
 }
-.ranch-choice img{
+.ranch-choice img {
   width:100%;
-  height:62px;
+  height:65px;
   object-fit:contain;
+  margin-bottom:8px;
 }
-.ranch-choice strong{
+.ranch-choice strong {
   font: bold 11px Georgia,serif;
-  margin-top:7px;
 }
-select,input,textarea{
+.ranch-choice small {
+  color:var(--muted);
+  font-size:9px;
+  margin-top:4px;
+}
+.stats {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:9px;
+}
+.stat {
+  background:#f8f0e4;
+  border:1px solid var(--line);
+  border-radius:11px;
+  padding:13px 8px;
+}
+.stat span {
+  font-size:9px;
+  color:var(--muted);
+  text-transform:uppercase;
+  letter-spacing:1px;
+}
+.stat strong {
+  display:block;
+  font: bold 22px Georgia,serif;
+  color:var(--dark);
+  margin-top:6px;
+}
+button {
+  background:var(--brown);
+  color:white;
+  border:0;
+  border-radius:9px;
+  padding:12px 16px;
+  font-size:14px;
+  cursor:pointer;
+}
+button:disabled { opacity:.55; }
+.add-button {
+  background:var(--brass);
+  color:#261b12;
+  font-weight:bold;
+}
+input,select,textarea {
   display:block;
   width:100%;
-  padding:13px;
-  margin:8px 0 15px;
-  border:1px solid var(--line);
+  border:1px solid #d7c5ae;
   border-radius:8px;
-  background:#fff;
+  padding:12px;
+  margin:7px 0 14px;
+  background:white;
   color:var(--ink);
   font-size:16px;
 }
-textarea{min-height:85px;resize:vertical}
-label{
-  display:block;
-  font-size:13px;
-  font-weight:bold;
-  color:var(--dark);
+textarea {
+  min-height:85px;
+  resize:vertical;
 }
-button{
-  border:0;
-  border-radius:9px;
-  padding:13px 17px;
-  background:var(--leather);
-  color:white;
-  font-size:15px;
-  font-weight:bold;
-  cursor:pointer;
-}
-button:disabled{opacity:.55}
-.primary-button{width:100%;background:var(--dark)}
-.secondary-button{
-  background:#b18a62;
-  color:#fff;
-}
-.section-heading{
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  gap:10px;
-  margin:23px 0 13px;
-}
-.section-heading h2{margin:0;font-size:21px}
-.count{
-  background:#ead9c2;
-  color:var(--dark);
-  padding:7px 12px;
-  border-radius:20px;
+label {
   font-size:12px;
   font-weight:bold;
+  color:var(--dark);
 }
-.cattle-card{
+.cattle-card {
   display:flex;
   gap:13px;
   align-items:center;
-  padding:12px;
-  border:1px solid var(--line);
-  border-radius:12px;
-  background:#fff;
-  margin-bottom:10px;
+  padding:12px 0;
+  border-bottom:1px solid var(--line);
 }
-.cattle-photo{
-  width:83px;
-  height:83px;
+.cattle-card:last-child { border-bottom:0; }
+.cattle-photo {
+  width:76px;
+  height:76px;
+  border-radius:10px;
   object-fit:cover;
-  border-radius:9px;
-  background:#eee0cc;
+  background:#eadfce;
+  flex-shrink:0;
 }
-.cattle-info{min-width:0;flex:1}
-.cattle-info h3{margin:0 0 5px;font-size:16px}
-.cattle-info p{font-size:12px;color:var(--muted);margin:4px 0}
-.message{
-  margin-top:12px;
-  font-size:13px;
+.cattle-info { min-width:0; }
+.cattle-info strong {
+  display:block;
+  font: bold 16px Georgia,serif;
+  color:var(--dark);
+}
+.cattle-info p {
+  font-size:12px;
+  color:var(--muted);
+  margin:5px 0;
   overflow-wrap:anywhere;
 }
-.success{color:#39723b}
-.error{color:#a33328}
-.empty{
-  text-align:center;
-  padding:25px 12px;
+.empty {
   color:var(--muted);
+  text-align:center;
+  padding:22px 8px;
   font-size:13px;
-  line-height:1.6;
 }
-.hidden{display:none!important}
-footer{
+.message {
+  font-size:13px;
+  line-height:1.5;
+  overflow-wrap:anywhere;
+  margin-top:10px;
+}
+footer {
   text-align:center;
   color:var(--muted);
   font-size:10px;
   padding:20px;
+  letter-spacing:1px;
 }
-@media(max-width:360px){
-  .ranch-choice strong{font-size:9px}
-  .ranch-choice img{height:48px}
+@media(max-width:380px) {
+  .ranch-choice strong { font-size:9px; }
+  .ranch-choice img { height:52px; }
+  main { padding:12px; }
 }
 </style>
 </head>
-<body>
 
+<body>
 <header>
   <div class="header-inner">
-    <img class="brand-logo" src="dirty-back-30.webp.png" alt="Dirty Back 30">
+    <img class="brand-logo" src="dirty-back-30.webp.png" alt="Dirty Back 30 logo">
     <div>
       <div class="brand-name">DIRTY BACK 30</div>
       <div class="brand-sub">Ranch Management</div>
     </div>
   </div>
   <div class="hero">
-    <div class="kicker" style="color:#e4c49a">Three ranches · One management center</div>
-    <h1>Welcome to the ranch.</h1>
-    <p>Manage your cattle, pastures and ranch operations all in one place.</p>
+    <small>Three ranches · One operation</small>
+    <h1>Manage the work.<br>Mind the details.</h1>
+    <p>Your central place for cattle, pastures, equipment, inventory and ranch records.</p>
   </div>
 </header>
 
 <main>
+  <div class="section-heading">
+    <h2>Ranch Workspaces</h2>
+    <p>Select a ranch to view its cattle.</p>
+  </div>
+
   <section class="panel">
-    <div class="kicker">Select your ranch</div>
     <div class="ranch-grid">
-      <button class="ranch-choice" data-ranch="db30" type="button">
-        <img src="dirty-back-30.webp.png" alt="DB30">
+      <button class="ranch-choice active" data-ranch="all">
+        <img src="dirty-back-30.webp.png" alt="All ranches">
+        <strong>All Ranches</strong>
+        <small>Combined view</small>
+      </button>
+      <button class="ranch-choice" data-ranch="db30">
+        <img src="dirty-back-30.webp.png" alt="Dirty Back 30 Ranch">
         <strong>Dirty Back 30</strong>
+        <small>Ranch workspace</small>
       </button>
-      <button class="ranch-choice" data-ranch="dnr" type="button">
-        <img src="dnr-ranch.webp.png" alt="DNR">
+      <button class="ranch-choice" data-ranch="dnr">
+        <img src="dnr-ranch.webp.png" alt="DNR Ranch">
         <strong>DNR Ranch</strong>
+        <small>Ranch workspace</small>
       </button>
-      <button class="ranch-choice" data-ranch="rusty" type="button">
-        <img src="rusty-acres.webp.png" alt="Rusty Acres">
+      <button class="ranch-choice" data-ranch="rusty">
+        <img src="rusty-acres.webp.png" alt="Rusty Acres Ranch">
         <strong>Rusty Acres</strong>
+        <small>Ranch workspace</small>
       </button>
     </div>
-    <p id="ranchMessage" class="message"></p>
   </section>
 
   <section class="panel">
-    <div class="section-heading">
-      <h2>Cattle & Livestock</h2>
-      <span class="count" id="cattleCount">0 head</span>
+    <h2 id="workspaceTitle">All Ranches Overview</h2>
+    <div class="stats">
+      <div class="stat">
+        <span>Ranches</span>
+        <strong>3</strong>
+      </div>
+      <div class="stat">
+        <span>Total Cattle</span>
+        <strong id="cattleCount">—</strong>
+      </div>
+      <div class="stat">
+        <span>Pastures</span>
+        <strong id="pastureCount">—</strong>
+      </div>
     </div>
-    <button class="primary-button" id="showAddButton" type="button">+ Add Cattle</button>
   </section>
 
-  <section class="panel hidden" id="addCattlePanel">
-    <h2>Add a Cow</h2>
-    <p class="kicker">Create an individual cattle record</p>
+  <div class="section-heading">
+    <h2>Cattle & Livestock</h2>
+    <p>Individual animal records for all three ranches.</p>
+  </div>
 
-    <form id="cattleForm">
+  <section class="panel">
+    <button class="add-button" id="showAddForm">+ Add Cattle</button>
+
+    <form id="cattleForm" style="display:none;margin-top:18px;">
+      <h2>New Cattle Record</h2>
+
       <label for="earTag">Ear Tag *</label>
-      <input id="earTag" required placeholder="Enter ear tag number">
+      <input id="earTag" required placeholder="Enter ear tag">
 
       <label for="cowName">Name</label>
-      <input id="cowName" placeholder="Cow's name">
+      <input id="cowName" placeholder="Animal name">
 
-      <label for="cowDescription">Description</label>
-      <textarea id="cowDescription" placeholder="Breed, color, markings, notes..."></textarea>
+      <label for="description">Description</label>
+      <textarea id="description" placeholder="Breed, color, markings, notes..."></textarea>
 
-      <label for="cowRanch">Ranch *</label>
-      <select id="cowRanch" required>
+      <label for="ranch">Ranch *</label>
+      <select id="ranch" required>
         <option value="">Loading ranches...</option>
       </select>
 
-      <label for="cowPasture">Pasture</label>
-      <select id="cowPasture">
-        <option value="">No pasture selected</option>
+      <label for="pasture">Pasture *</label>
+      <select id="pasture" required>
+        <option value="">Select a ranch first</option>
       </select>
 
-      <label for="cowPhoto">Cow Photo</label>
-      <input id="cowPhoto" type="file" accept="image/*">
+      <label for="photo">Animal Photo</label>
+      <input id="photo" type="file" accept="image/*">
 
-      <button class="primary-button" id="saveCattleButton" type="submit">Save Cattle Record</button>
-      <button class="secondary-button" id="cancelAddButton" type="button" style="width:100%;margin-top:9px">Cancel</button>
+      <button type="submit" id="saveCattle">Save Cattle Record</button>
+      <button type="button" id="cancelAdd" style="background:#8b7968;">Cancel</button>
       <p id="formMessage" class="message"></p>
     </form>
   </section>
 
-  <div class="section-heading">
-    <h2 id="listTitle">All Ranches — Cattle</h2>
-  </div>
-  <section id="cattleList">
-    <div class="panel empty">Loading cattle records...</div>
+  <section class="panel">
+    <h2 id="cattleListTitle">Cattle Records</h2>
+    <div id="cattleList">
+      <div class="empty">Loading cattle records...</div>
+    </div>
   </section>
+
+  <div class="section-heading">
+    <h2>Ranch Management</h2>
+    <p>Additional management areas will be built out next.</p>
+  </div>
+
+  <section class="panel">
+    <p>🌾 Pastures & Property</p>
+    <p>🚜 Equipment & Maintenance</p>
+    <p>📦 Hay & Inventory</p>
+    <p>🔁 Ranch Transfers</p>
+    <p>💰 Financials & Expenses</p>
+    <p>📊 Reports</p>
+  </section>
+  <p id="appMessage" class="message"></p>
 </main>
 
-<footer>Dirty Back 30 · DNR · Rusty Acres</footer>
+<footer>DIRTY BACK 30 RANCH MANAGEMENT</footer>
 
 <script>
 const SUPABASE_URL = 'https://sadzmikbhlwowbgorzqt.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_NC4kOXp_vZm7CGcO27raAA_ymSOuHHE';
-const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-const ranches = [];
-const pastures = [];
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+let ranches = [];
+let pastures = [];
 let cattle = [];
 let selectedRanch = 'all';
 
 const ranchNames = {
-  all: 'All Ranches',
   db30: 'Dirty Back 30 Ranch',
   dnr: 'DNR Ranch',
   rusty: 'Rusty Acres Ranch'
 };
 
-const $ = id => document.getElementById(id);
+const ranchLabels = {
+  all: 'All Ranches Overview',
+  db30: 'Dirty Back 30 Ranch',
+  dnr: 'DNR Ranch',
+  rusty: 'Rusty Acres Ranch'
+};
 
-function message(id, text, type='') {
-  $(id).textContent = text;
-  $(id).className = 'message ' + type;
+function ranchCode(name) {
+  if (name === ranchNames.db30) return 'db30';
+  if (name === ranchNames.dnr) return 'dnr';
+  if (name === ranchNames.rusty) return 'rusty';
+  return '';
 }
 
-function ranchIdForCode(code) {
-  const names = {
-    db30: 'Dirty Back 30 Ranch',
-    dnr: 'DNR Ranch',
-    rusty: 'Rusty Acres Ranch'
-  };
-  return ranches.find(r => r.name === names[code])?.id || null;
-}
-
-function ranchName(id) {
-  return ranches.find(r => r.id === id)?.name || 'Unknown ranch';
-}
-
-function pastureName(id) {
-  return pastures.find(p => p.id === id)?.name || 'No pasture';
+function showMessage(message, isError = false) {
+  const el = document.getElementById('appMessage');
+  el.textContent = message;
+  el.style.color = isError ? '#a12b20' : '#426b3d';
 }
 
 async function loadRanches() {
-  const {data,error} = await supabaseClient
+  const { data, error } = await db
     .from('ranches')
     .select('id,name')
     .order('name');
 
-  if(error) throw error;
-  ranches.splice(0,ranches.length,...data);
+  if (error) throw error;
+  ranches = data || [];
 
-  $('cowRanch').innerHTML = '<option value="">Choose a ranch</option>';
-  data.forEach(r => {
+  const select = document.getElementById('ranch');
+  select.innerHTML = '<option value="">Choose a ranch</option>';
+
+  ranches.forEach(r => {
     const option = document.createElement('option');
     option.value = r.id;
     option.textContent = r.name;
-    $('cowRanch').appendChild(option);
-  });
-}
-
-async function loadPastures() {
-  const {data,error} = await supabaseClient
-    .from('pastures')
-    .select('id,ranch_id,name')
-    .order('name');
-
-  if(error) throw error;
-  pastures.splice(0,pastures.length,...data);
-  updatePastureOptions();
-}
-
-function updatePastureOptions() {
-  const ranchId = $('cowRanch').value;
-  const select = $('cowPasture');
-  select.innerHTML = '<option value="">No pasture selected</option>';
-
-  pastures.filter(p => p.ranch_id === ranchId).forEach(p => {
-    const option = document.createElement('option');
-    option.value = p.id;
-    option.textContent = p.name;
     select.appendChild(option);
   });
 }
 
-async function loadCattle() {
-  $('cattleList').innerHTML = '<div class="panel empty">Loading cattle...</div>';
+async function loadPastures() {
+  const { data, error } = await db
+    .from('pastures')
+    .select('id,ranch_id,name')
+    .order('name');
 
-  const {data,error} = await supabaseClient
+  if (error) throw error;
+  pastures = data || [];
+  updatePastureOptions();
+}
+
+function updatePastureOptions() {
+  const ranchId = document.getElementById('ranch').value;
+  const select = document.getElementById('pasture');
+
+  select.innerHTML = '<option value="">Choose a pasture</option>';
+
+  pastures
+    .filter(p => p.ranch_id === ranchId)
+    .forEach(p => {
+      const option = document.createElement('option');
+      option.value = p.id;
+      option.textContent = p.name;
+      select.appendChild(option);
+    });
+}
+
+async function loadCattle() {
+  const { data, error } = await db
     .from('cattle')
     .select('id,ranch_id,pasture_id,ear_tag,name,description,photo_url,created_at')
-    .order('created_at',{ascending:false});
+    .order('created_at', { ascending: false });
 
-  if(error) {
-    $('cattleList').innerHTML = '';
-    message('ranchMessage','Could not load cattle: '+error.message,'error');
-    return;
-  }
-
+  if (error) throw error;
   cattle = data || [];
   renderCattle();
 }
 
 function renderCattle() {
-  const visible = selectedRanch === 'all'
-    ? cattle
-    : cattle.filter(c => c.ranch_id === ranchIdForCode(selectedRanch));
+  const visible = cattle.filter(c => {
+    if (selectedRanch === 'all') return true;
+    const ranch = ranches.find(r => r.id === c.ranch_id);
+    return ranch && ranchCode(ranch.name) === selectedRanch;
+  });
 
-  $('cattleCount').textContent = visible.length + (visible.length === 1 ? ' head' : ' head');
-  $('listTitle').textContent = ranchNames[selectedRanch] + ' — Cattle';
+  document.getElementById('cattleCount').textContent = visible.length;
+  document.getElementById('pastureCount').textContent =
+    selectedRanch === 'all'
+      ? pastures.length
+      : pastures.filter(p => {
+          const ranch = ranches.find(r => r.id === p.ranch_id);
+          return ranch && ranchCode(ranch.name) === selectedRanch;
+        }).length;
 
-  if(!visible.length) {
-    $('cattleList').innerHTML =
-      '<div class="panel empty">No cattle records here yet.<br>Tap "+ Add Cattle" to enter your first cow.</div>';
+  document.getElementById('cattleListTitle').textContent =
+    selectedRanch === 'all' ? 'All Cattle Records' : ranchLabels[selectedRanch];
+
+  const list = document.getElementById('cattleList');
+  list.innerHTML = '';
+
+  if (!visible.length) {
+    list.innerHTML = '<div class="empty">No cattle records yet. Use Add Cattle to enter your first animal.</div>';
     return;
   }
 
-  $('cattleList').innerHTML = '';
-
   visible.forEach(c => {
-    const card = document.createElement('article');
+    const ranch = ranches.find(r => r.id === c.ranch_id);
+    const pasture = pastures.find(p => p.id === c.pasture_id);
+
+    const card = document.createElement('div');
     card.className = 'cattle-card';
 
-    if(c.photo_url) {
-      const img = document.createElement('img');
-      img.className = 'cattle-photo';
-      img.src = c.photo_url;
-      img.alt = 'Cattle photo';
-      card.appendChild(img);
-    }
+    const photo = document.createElement('img');
+    photo.className = 'cattle-photo';
+    photo.alt = 'Cattle photo';
+    photo.src = c.photo_url || 'dirty-back-30.webp.png';
 
     const info = document.createElement('div');
     info.className = 'cattle-info';
 
-    const title = document.createElement('h3');
-    title.textContent = c.name || 'Unnamed Cow';
-    info.appendChild(title);
+    const name = document.createElement('strong');
+    name.textContent = c.name || 'Unnamed Animal';
 
     const tag = document.createElement('p');
     tag.textContent = 'Ear Tag: ' + c.ear_tag;
-    info.appendChild(tag);
 
     const location = document.createElement('p');
-    location.textContent = ranchName(c.ranch_id) + ' · ' + pastureName(c.pasture_id);
-    info.appendChild(location);
+    location.textContent =
+      (ranch ? ranch.name : 'Unknown Ranch') +
+      (pasture ? ' · ' + pasture.name : '');
 
-    if(c.description) {
-      const description = document.createElement('p');
-      description.textContent = c.description;
-      info.appendChild(description);
+    info.append(name, tag, location);
+
+    if (c.description) {
+      const notes = document.createElement('p');
+      notes.textContent = c.description;
+      info.appendChild(notes);
     }
 
-    card.appendChild(info);
-    $('cattleList').appendChild(card);
+    card.append(photo, info);
+    list.appendChild(card);
   });
 }
 
-$('cowRanch').addEventListener('change',updatePastureOptions);
+document.getElementById('ranch').addEventListener('change', updatePastureOptions);
 
-$('showAddButton').addEventListener('click',() => {
-  $('addCattlePanel').classList.remove('hidden');
-  $('cowRanch').value = selectedRanch === 'all'
-    ? ''
-    : ranchIdForCode(selectedRanch) || '';
-  updatePastureOptions();
-  $('addCattlePanel').scrollIntoView({behavior:'smooth'});
+document.getElementById('showAddForm').addEventListener('click', () => {
+  document.getElementById('cattleForm').style.display = 'block';
+  document.getElementById('earTag').focus();
 });
 
-$('cancelAddButton').addEventListener('click',() => {
-  $('addCattlePanel').classList.add('hidden');
-  $('cattleForm').reset();
-  message('formMessage','');
+document.getElementById('cancelAdd').addEventListener('click', () => {
+  document.getElementById('cattleForm').reset();
+  document.getElementById('cattleForm').style.display = 'none';
+  document.getElementById('formMessage').textContent = '';
+  updatePastureOptions();
 });
 
 document.querySelectorAll('.ranch-choice').forEach(button => {
-  button.addEventListener('click',() => {
+  button.addEventListener('click', () => {
     selectedRanch = button.dataset.ranch;
-    document.querySelectorAll('.ranch-choice').forEach(b =>
-      b.classList.toggle('active',b === button)
-    );
+
+    document.querySelectorAll('.ranch-choice').forEach(b => {
+      b.classList.toggle('active', b === button);
+    });
+
+    document.getElementById('workspaceTitle').textContent =
+      ranchLabels[selectedRanch];
+
+    if (selectedRanch !== 'all') {
+      const match = ranches.find(r => ranchCode(r.name) === selectedRanch);
+      if (match) document.getElementById('ranch').value = match.id;
+    }
+
     renderCattle();
   });
 });
 
-$('cattleForm').addEventListener('submit',async event => {
+document.getElementById('cattleForm').addEventListener('submit', async event => {
   event.preventDefault();
 
-  const button = $('saveCattleButton');
+  const button = document.getElementById('saveCattle');
+  const message = document.getElementById('formMessage');
+
   button.disabled = true;
   button.textContent = 'Saving...';
-  message('formMessage','');
+  message.textContent = '';
 
   try {
-    const earTag = $('earTag').value.trim();
-    const name = $('cowName').value.trim();
-    const description = $('cowDescription').value.trim();
-    const ranchId = $('cowRanch').value;
-    const pastureId = $('cowPasture').value || null;
-    const photo = $('cowPhoto').files[0];
+    const ranchId = document.getElementById('ranch').value;
+    const pastureId = document.getElementById('pasture').value;
+    const earTag = document.getElementById('earTag').value.trim();
+    const name = document.getElementById('cowName').value.trim();
+    const description = document.getElementById('description').value.trim();
+    const photoFile = document.getElementById('photo').files[0];
 
-    if(!ranchId) throw new Error('Please select a ranch.');
+    if (!ranchId || !pastureId || !earTag) {
+      throw new Error('Please enter an ear tag and select a ranch and pasture.');
+    }
 
     let photoUrl = null;
 
-    if(photo) {
-      const extension = photo.name.split('.').pop().toLowerCase();
+    if (photoFile) {
+      const extension = photoFile.name.split('.').pop().toLowerCase();
       const filePath = ranchId + '/' + crypto.randomUUID() + '.' + extension;
 
-      const {error:uploadError} = await supabaseClient.storage
+      const { error: uploadError } = await db.storage
         .from('cattle-photos')
-        .upload(filePath,photo,{upsert:false});
+        .upload(filePath, photoFile, { upsert: false });
 
-      if(uploadError) throw uploadError;
+      if (uploadError) throw uploadError;
 
-      const {data:urlData} = supabaseClient.storage
+      const { data: publicData } = db.storage
         .from('cattle-photos')
         .getPublicUrl(filePath);
 
-      photoUrl = urlData.publicUrl;
+      photoUrl = publicData.publicUrl;
     }
 
-    const {error:saveError} = await supabaseClient
-      .from('cattle')
-      .insert({
-        ranch_id:ranchId,
-        pasture_id:pastureId,
-        ear_tag:earTag,
-        name:name || null,
-        description:description || null,
-        photo_url:photoUrl
-      });
+    const { error } = await db.from('cattle').insert({
+      ranch_id: ranchId,
+      pasture_id: pastureId,
+      ear_tag: earTag,
+      name: name || null,
+      description: description || null,
+      photo_url: photoUrl
+    });
 
-    if(saveError) throw saveError;
+    if (error) throw error;
 
-    $('cattleForm').reset();
-    $('addCattlePanel').classList.add('hidden');
-    message('ranchMessage','Cattle record saved successfully.','success');
+    document.getElementById('cattleForm').reset();
+    document.getElementById('cattleForm').style.display = 'none';
+
     await loadCattle();
+    updatePastureOptions();
 
-  } catch(error) {
-    message('formMessage',error.message || 'Something went wrong.','error');
+    message.textContent = '';
+    showMessage('Cattle record saved successfully.');
+  } catch (error) {
+    message.textContent = error.message || 'Unable to save cattle record.';
+    message.style.color = '#a12b20';
   } finally {
     button.disabled = false;
     button.textContent = 'Save Cattle Record';
   }
 });
 
-async function startApp() {
+async function initializeApp() {
   try {
+    showMessage('Connecting to ranch records...');
     await loadRanches();
     await loadPastures();
     await loadCattle();
-  } catch(error) {
-    message('ranchMessage','App setup error: '+error.message,'error');
-    $('cattleList').innerHTML =
-      '<div class="panel empty">Could not load ranch information. Check your Supabase connection.</div>';
+    showMessage('Ranch records loaded.');
+  } catch (error) {
+    showMessage('Connection error: ' + (error.message || error), true);
   }
 }
 
-startApp();
+initializeApp();
 </script>
 </body>
 </html>

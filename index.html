@@ -134,7 +134,7 @@ h2 {
   margin-bottom:8px;
 }
 .ranch-choice strong {
-  font: bold 11px Georgia,serif;
+  font:bold 11px Georgia,serif;
 }
 .ranch-choice small {
   color:var(--muted);
@@ -160,7 +160,7 @@ h2 {
 }
 .stat strong {
   display:block;
-  font: bold 22px Georgia,serif;
+  font:bold 22px Georgia,serif;
   color:var(--dark);
   margin-top:6px;
 }
@@ -199,20 +199,31 @@ label {
 .cattle-card {
   display:flex;
   gap:13px;
-  align-items:center;
+  align-items:flex-start;
   padding:12px 0;
   border-bottom:1px solid var(--line);
 }
 .cattle-card:last-child {border-bottom:0}
 .cattle-photo {
-  width:76px;
-  height:76px;
+  width:82px;
+  height:82px;
   border-radius:10px;
   object-fit:cover;
   background:#eadfce;
   flex-shrink:0;
 }
-.cattle-info {min-width:0}
+.photo-placeholder {
+  width:82px;
+  height:82px;
+  border-radius:10px;
+  background:#eadfce;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:36px;
+  flex-shrink:0;
+}
+.cattle-info {min-width:0;flex:1}
 .cattle-info strong {
   display:block;
   font:bold 16px Georgia,serif;
@@ -224,6 +235,25 @@ label {
   margin:5px 0;
   overflow-wrap:anywhere;
 }
+.animal-type {
+  display:inline-block;
+  background:#eee1cc;
+  color:#604027;
+  padding:4px 8px;
+  border-radius:20px;
+  font-size:10px;
+  font-weight:bold;
+  margin:5px 0;
+}
+.calf-list {
+  margin-top:7px;
+  padding:8px;
+  background:#f8f0e4;
+  border-radius:8px;
+  font-size:12px;
+}
+.calf-list strong {font-size:12px}
+.calf-list div {margin-top:4px}
 .empty {
   color:var(--muted);
   text-align:center;
@@ -319,6 +349,21 @@ footer {
       <label for="cowName">Name</label>
       <input id="cowName" placeholder="Animal name">
 
+      <label for="animalType">Animal Type *</label>
+      <select id="animalType" required>
+        <option value="">Choose animal type</option>
+        <option value="Bull">Bull</option>
+        <option value="Cow">Cow</option>
+        <option value="Calf">Calf</option>
+      </select>
+
+      <div id="motherField" style="display:none;">
+        <label for="motherCattle">Mother's Ear Tag Number *</label>
+        <select id="motherCattle">
+          <option value="">Choose mother</option>
+        </select>
+      </div>
+
       <label for="description">Description</label>
       <textarea id="description" placeholder="Breed, color, markings, notes..."></textarea>
 
@@ -371,19 +416,12 @@ footer {
 <script>
 const SUPABASE_URL = 'https://sadzmikbhlwowbgorzqt.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_NC4kOXp_vZm7CGcO27raAA_ymSOuHHE';
-
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 let ranches = [];
 let pastures = [];
 let cattle = [];
 let selectedRanch = 'all';
-
-const ranchNames = {
-  db30: 'Dirty Back 30 Ranch',
-  dnr: 'DNR Ranch',
-  rusty: 'Rusty Acres Ranch'
-};
 
 const ranchLabels = {
   all: 'All Ranches Overview',
@@ -394,11 +432,9 @@ const ranchLabels = {
 
 function ranchCode(name) {
   const normalized = String(name || '').trim().toLowerCase();
-
   if (normalized.includes('dirty back 30')) return 'db30';
   if (normalized === 'dnr ranch') return 'dnr';
   if (normalized.includes('rusty acres')) return 'rusty';
-
   return '';
 }
 
@@ -415,7 +451,6 @@ async function loadRanches() {
     .order('name');
 
   if (error) throw error;
-
   ranches = data || [];
 
   const select = document.getElementById('ranch');
@@ -436,7 +471,6 @@ async function loadPastures() {
     .order('name');
 
   if (error) throw error;
-
   pastures = data || [];
   updatePastureOptions();
 }
@@ -454,8 +488,7 @@ function updatePastureOptions() {
   }
 
   const matchingPastures = pastures.filter(p =>
-    String(p.ranch_id).trim().toLowerCase() ===
-    ranchId.trim().toLowerCase()
+    String(p.ranch_id).trim().toLowerCase() === ranchId.trim().toLowerCase()
   );
 
   matchingPastures.forEach(p => {
@@ -465,19 +498,45 @@ function updatePastureOptions() {
     select.appendChild(option);
   });
 
-  if (matchingPastures.length === 0) {
-    message.textContent =
-      'No pastures were returned for this ranch. Please check the database connection and pasture access permissions.';
-  } else {
-    message.textContent =
-      matchingPastures.length + ' pasture(s) available.';
+  message.textContent = matchingPastures.length
+    ? matchingPastures.length + ' pasture(s) available.'
+    : 'No pastures were returned for this ranch. Please check pasture access.';
+}
+
+function updateMotherOptions() {
+  const type = document.getElementById('animalType').value;
+  const ranchId = String(document.getElementById('ranch').value || '');
+  const field = document.getElementById('motherField');
+  const select = document.getElementById('motherCattle');
+
+  field.style.display = type === 'Calf' ? 'block' : 'none';
+  select.required = type === 'Calf';
+  select.innerHTML = '<option value="">Choose mother</option>';
+
+  if (type !== 'Calf') return;
+
+  const mothers = cattle.filter(c =>
+    c.animal_type === 'Cow' &&
+    String(c.ranch_id) === ranchId
+  );
+
+  mothers.forEach(cow => {
+    const option = document.createElement('option');
+    option.value = cow.id;
+    option.textContent = 'Ear Tag ' + cow.ear_tag +
+      (cow.name ? ' — ' + cow.name : '');
+    select.appendChild(option);
+  });
+
+  if (!mothers.length) {
+    select.innerHTML = '<option value="">No cows found for this ranch</option>';
   }
 }
 
 async function loadCattle() {
   const { data, error } = await db
     .from('cattle')
-    .select('id,ranch_id,pasture_id,ear_tag,name,description,photo_url,created_at')
+    .select('id,ranch_id,pasture_id,ear_tag,name,description,photo_url,animal_type,mother_cattle_id,created_at')
     .order('created_at', { ascending: false });
 
   if (error) throw error;
@@ -538,10 +597,24 @@ function renderCattle() {
     const card = document.createElement('div');
     card.className = 'cattle-card';
 
-    const photo = document.createElement('img');
-    photo.className = 'cattle-photo';
-    photo.alt = 'Cattle photo';
-    photo.src = c.photo_url || 'dirty-back-30.webp.png';
+    if (c.photo_url) {
+      const photo = document.createElement('img');
+      photo.className = 'cattle-photo';
+      photo.alt = 'Photo of ' + (c.name || 'animal');
+      photo.src = c.photo_url;
+      photo.onerror = () => {
+        const placeholder = document.createElement('div');
+        placeholder.className = 'photo-placeholder';
+        placeholder.textContent = '🐄';
+        photo.replaceWith(placeholder);
+      };
+      card.appendChild(photo);
+    } else {
+      const placeholder = document.createElement('div');
+      placeholder.className = 'photo-placeholder';
+      placeholder.textContent = '🐄';
+      card.appendChild(placeholder);
+    }
 
     const info = document.createElement('div');
     info.className = 'cattle-info';
@@ -552,12 +625,50 @@ function renderCattle() {
     const tag = document.createElement('p');
     tag.textContent = 'Ear Tag: ' + c.ear_tag;
 
+    const type = document.createElement('span');
+    type.className = 'animal-type';
+    type.textContent = c.animal_type || 'Type not set';
+
     const location = document.createElement('p');
     location.textContent =
       (ranch ? ranch.name : 'Unknown Ranch') +
       (pasture ? ' · ' + pasture.name : '');
 
-    info.append(name, tag, location);
+    info.append(name, tag, type, location);
+
+    if (c.animal_type === 'Calf' && c.mother_cattle_id) {
+      const mother = cattle.find(m => String(m.id) === String(c.mother_cattle_id));
+      if (mother) {
+        const motherText = document.createElement('p');
+        motherText.textContent = 'Mother: Ear Tag ' + mother.ear_tag;
+        info.appendChild(motherText);
+      }
+    }
+
+    if (c.animal_type === 'Cow') {
+      const calves = cattle.filter(calf =>
+        String(calf.mother_cattle_id) === String(c.id)
+      );
+
+      const calfBox = document.createElement('div');
+      calfBox.className = 'calf-list';
+
+      const heading = document.createElement('strong');
+      heading.textContent = calves.length
+        ? 'Calves (' + calves.length + ')'
+        : 'Calves: None recorded';
+
+      calfBox.appendChild(heading);
+
+      calves.forEach(calf => {
+        const calfLine = document.createElement('div');
+        calfLine.textContent = 'Ear Tag ' + calf.ear_tag +
+          (calf.name ? ' — ' + calf.name : '');
+        calfBox.appendChild(calfLine);
+      });
+
+      info.appendChild(calfBox);
+    }
 
     if (c.description) {
       const notes = document.createElement('p');
@@ -565,19 +676,22 @@ function renderCattle() {
       info.appendChild(notes);
     }
 
-    card.append(photo, info);
+    card.appendChild(info);
     list.appendChild(card);
   });
 }
 
-document.getElementById('ranch').addEventListener(
-  'change',
-  updatePastureOptions
-);
+document.getElementById('ranch').addEventListener('change', () => {
+  updatePastureOptions();
+  updateMotherOptions();
+});
+
+document.getElementById('animalType').addEventListener('change', updateMotherOptions);
 
 document.getElementById('showAddForm').addEventListener('click', () => {
   document.getElementById('cattleForm').style.display = 'block';
   updatePastureOptions();
+  updateMotherOptions();
   document.getElementById('earTag').focus();
 });
 
@@ -585,6 +699,7 @@ document.getElementById('cancelAdd').addEventListener('click', () => {
   document.getElementById('cattleForm').reset();
   document.getElementById('cattleForm').style.display = 'none';
   document.getElementById('formMessage').textContent = '';
+  document.getElementById('motherField').style.display = 'none';
   updatePastureOptions();
 });
 
@@ -607,6 +722,7 @@ document.querySelectorAll('.ranch-choice').forEach(button => {
       if (match) {
         document.getElementById('ranch').value = String(match.id);
         updatePastureOptions();
+        updateMotherOptions();
       }
     }
 
@@ -632,12 +748,12 @@ document.getElementById('cattleForm').addEventListener(
       const earTag = document.getElementById('earTag').value.trim();
       const name = document.getElementById('cowName').value.trim();
       const description = document.getElementById('description').value.trim();
+      const animalType = document.getElementById('animalType').value;
+      const motherId = document.getElementById('motherCattle').value;
       const photoFile = document.getElementById('photo').files[0];
 
-      if (!ranchId || !pastureId || !earTag) {
-        throw new Error(
-          'Please enter an ear tag and select a ranch and pasture.'
-        );
+      if (!ranchId || !pastureId || !earTag || !animalType) {
+        throw new Error('Please enter an ear tag, animal type, ranch and pasture.');
       }
 
       const selectedPasture = pastures.find(p =>
@@ -646,19 +762,30 @@ document.getElementById('cattleForm').addEventListener(
       );
 
       if (!selectedPasture) {
-        throw new Error(
-          'The selected pasture does not belong to the selected ranch.'
+        throw new Error('The selected pasture does not belong to the selected ranch.');
+      }
+
+      if (animalType === 'Calf' && !motherId) {
+        throw new Error('Please select the calf’s mother.');
+      }
+
+      if (animalType === 'Calf') {
+        const mother = cattle.find(c =>
+          String(c.id) === String(motherId) &&
+          c.animal_type === 'Cow' &&
+          String(c.ranch_id) === String(ranchId)
         );
+
+        if (!mother) {
+          throw new Error('Please select a valid Cow from this ranch as the mother.');
+        }
       }
 
       let photoUrl = null;
 
       if (photoFile) {
-        const extension =
-          photoFile.name.split('.').pop().toLowerCase();
-
-        const filePath =
-          ranchId + '/' + crypto.randomUUID() + '.' + extension;
+        const extension = photoFile.name.split('.').pop().toLowerCase();
+        const filePath = ranchId + '/' + crypto.randomUUID() + '.' + extension;
 
         const { error: uploadError } = await db.storage
           .from('cattle-photos')
@@ -679,21 +806,22 @@ document.getElementById('cattleForm').addEventListener(
         ear_tag: earTag,
         name: name || null,
         description: description || null,
-        photo_url: photoUrl
+        photo_url: photoUrl,
+        animal_type: animalType,
+        mother_cattle_id: animalType === 'Calf' ? motherId : null
       });
 
       if (error) throw error;
 
       document.getElementById('cattleForm').reset();
       document.getElementById('cattleForm').style.display = 'none';
+      document.getElementById('motherField').style.display = 'none';
 
       await loadCattle();
       updatePastureOptions();
-
       showMessage('Cattle record saved successfully.');
     } catch (error) {
-      message.textContent =
-        error.message || 'Unable to save cattle record.';
+      message.textContent = error.message || 'Unable to save cattle record.';
       message.style.color = '#a12b20';
     } finally {
       button.disabled = false;
@@ -712,10 +840,7 @@ async function initializeApp() {
 
     showMessage('Ranch records loaded.');
   } catch (error) {
-    showMessage(
-      'Connection error: ' + (error.message || error),
-      true
-    );
+    showMessage('Connection error: ' + (error.message || error), true);
   }
 }
 

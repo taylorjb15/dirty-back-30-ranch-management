@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#70452b">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Dirty Back 30">
@@ -24,13 +24,13 @@
   --muted:#817365;
   --line:#e3d5c2;
 }
-* { box-sizing:border-box; }
+* {box-sizing:border-box}
 body {
   margin:0;
   background:var(--cream);
   color:var(--ink);
   font-family:Arial,sans-serif;
-  padding-bottom:35px;
+  padding-bottom:30px;
 }
 header {
   background:linear-gradient(130deg,#382319,#70452b 65%,#986b48);
@@ -62,7 +62,6 @@ header {
   font-size:10px;
   letter-spacing:2px;
   margin-top:5px;
-  text-transform:uppercase;
 }
 .hero {
   max-width:1000px;
@@ -81,7 +80,6 @@ header {
   color:#eadfd2;
   font-size:13px;
   line-height:1.5;
-  max-width:520px;
 }
 main {
   max-width:1000px;
@@ -89,13 +87,11 @@ main {
   padding:18px;
 }
 h2 {
-  font: bold 22px Georgia,serif;
+  font:bold 22px Georgia,serif;
   color:var(--dark);
   margin:0 0 12px;
 }
-.section-heading {
-  margin:25px 0 12px;
-}
+.section-heading {margin:25px 0 12px}
 .section-heading p {
   font-size:12px;
   color:var(--muted);
@@ -111,7 +107,7 @@ h2 {
 }
 .ranch-grid {
   display:grid;
-  grid-template-columns:repeat(3,minmax(0,1fr));
+  grid-template-columns:repeat(2,minmax(0,1fr));
   gap:10px;
 }
 .ranch-choice {
@@ -177,7 +173,7 @@ button {
   font-size:14px;
   cursor:pointer;
 }
-button:disabled { opacity:.55; }
+button:disabled {opacity:.55}
 .add-button {
   background:var(--brass);
   color:#261b12;
@@ -194,10 +190,7 @@ input,select,textarea {
   color:var(--ink);
   font-size:16px;
 }
-textarea {
-  min-height:85px;
-  resize:vertical;
-}
+textarea {min-height:85px}
 label {
   font-size:12px;
   font-weight:bold;
@@ -210,7 +203,7 @@ label {
   padding:12px 0;
   border-bottom:1px solid var(--line);
 }
-.cattle-card:last-child { border-bottom:0; }
+.cattle-card:last-child {border-bottom:0}
 .cattle-photo {
   width:76px;
   height:76px;
@@ -219,10 +212,10 @@ label {
   background:#eadfce;
   flex-shrink:0;
 }
-.cattle-info { min-width:0; }
+.cattle-info {min-width:0}
 .cattle-info strong {
   display:block;
-  font: bold 16px Georgia,serif;
+  font:bold 16px Georgia,serif;
   color:var(--dark);
 }
 .cattle-info p {
@@ -249,11 +242,6 @@ footer {
   font-size:10px;
   padding:20px;
   letter-spacing:1px;
-}
-@media(max-width:380px) {
-  .ranch-choice strong { font-size:9px; }
-  .ranch-choice img { height:52px; }
-  main { padding:12px; }
 }
 </style>
 </head>
@@ -288,7 +276,7 @@ footer {
         <small>Combined view</small>
       </button>
       <button class="ranch-choice" data-ranch="db30">
-        <img src="dirty-back-30.webp.png" alt="Dirty Back 30 Ranch">
+        <img src="dirty-back-30.webp.png" alt="Dirty Back 30">
         <strong>Dirty Back 30</strong>
         <small>Ranch workspace</small>
       </button>
@@ -298,7 +286,7 @@ footer {
         <small>Ranch workspace</small>
       </button>
       <button class="ranch-choice" data-ranch="rusty">
-        <img src="rusty-acres.webp.png" alt="Rusty Acres Ranch">
+        <img src="rusty-acres.webp.png" alt="Rusty Acres">
         <strong>Rusty Acres</strong>
         <small>Ranch workspace</small>
       </button>
@@ -308,18 +296,9 @@ footer {
   <section class="panel">
     <h2 id="workspaceTitle">All Ranches Overview</h2>
     <div class="stats">
-      <div class="stat">
-        <span>Ranches</span>
-        <strong>3</strong>
-      </div>
-      <div class="stat">
-        <span>Total Cattle</span>
-        <strong id="cattleCount">—</strong>
-      </div>
-      <div class="stat">
-        <span>Pastures</span>
-        <strong id="pastureCount">—</strong>
-      </div>
+      <div class="stat"><span>Ranches</span><strong>3</strong></div>
+      <div class="stat"><span>Total Cattle</span><strong id="cattleCount">—</strong></div>
+      <div class="stat"><span>Pastures</span><strong id="pastureCount">—</strong></div>
     </div>
   </section>
 
@@ -352,6 +331,7 @@ footer {
       <select id="pasture" required>
         <option value="">Select a ranch first</option>
       </select>
+      <p id="pastureMessage" class="message"></p>
 
       <label for="photo">Animal Photo</label>
       <input id="photo" type="file" accept="image/*">
@@ -382,6 +362,7 @@ footer {
     <p>💰 Financials & Expenses</p>
     <p>📊 Reports</p>
   </section>
+
   <p id="appMessage" class="message"></p>
 </main>
 
@@ -412,9 +393,12 @@ const ranchLabels = {
 };
 
 function ranchCode(name) {
-  if (name === ranchNames.db30) return 'db30';
-  if (name === ranchNames.dnr) return 'dnr';
-  if (name === ranchNames.rusty) return 'rusty';
+  const normalized = String(name || '').trim().toLowerCase();
+
+  if (normalized.includes('dirty back 30')) return 'db30';
+  if (normalized === 'dnr ranch') return 'dnr';
+  if (normalized.includes('rusty acres')) return 'rusty';
+
   return '';
 }
 
@@ -431,6 +415,7 @@ async function loadRanches() {
     .order('name');
 
   if (error) throw error;
+
   ranches = data || [];
 
   const select = document.getElementById('ranch');
@@ -438,7 +423,7 @@ async function loadRanches() {
 
   ranches.forEach(r => {
     const option = document.createElement('option');
-    option.value = r.id;
+    option.value = String(r.id);
     option.textContent = r.name;
     select.appendChild(option);
   });
@@ -451,24 +436,42 @@ async function loadPastures() {
     .order('name');
 
   if (error) throw error;
+
   pastures = data || [];
   updatePastureOptions();
 }
 
 function updatePastureOptions() {
-  const ranchId = document.getElementById('ranch').value;
+  const ranchId = String(document.getElementById('ranch').value || '');
   const select = document.getElementById('pasture');
+  const message = document.getElementById('pastureMessage');
 
   select.innerHTML = '<option value="">Choose a pasture</option>';
 
-  pastures
-    .filter(p => p.ranch_id === ranchId)
-    .forEach(p => {
-      const option = document.createElement('option');
-      option.value = p.id;
-      option.textContent = p.name;
-      select.appendChild(option);
-    });
+  if (!ranchId) {
+    message.textContent = 'Select a ranch to see its pastures.';
+    return;
+  }
+
+  const matchingPastures = pastures.filter(p =>
+    String(p.ranch_id).trim().toLowerCase() ===
+    ranchId.trim().toLowerCase()
+  );
+
+  matchingPastures.forEach(p => {
+    const option = document.createElement('option');
+    option.value = String(p.id);
+    option.textContent = p.name;
+    select.appendChild(option);
+  });
+
+  if (matchingPastures.length === 0) {
+    message.textContent =
+      'No pastures were returned for this ranch. Please check the database connection and pasture access permissions.';
+  } else {
+    message.textContent =
+      matchingPastures.length + ' pasture(s) available.';
+  }
 }
 
 async function loadCattle() {
@@ -478,6 +481,7 @@ async function loadCattle() {
     .order('created_at', { ascending: false });
 
   if (error) throw error;
+
   cattle = data || [];
   renderCattle();
 }
@@ -485,33 +489,51 @@ async function loadCattle() {
 function renderCattle() {
   const visible = cattle.filter(c => {
     if (selectedRanch === 'all') return true;
-    const ranch = ranches.find(r => r.id === c.ranch_id);
+
+    const ranch = ranches.find(r =>
+      String(r.id) === String(c.ranch_id)
+    );
+
     return ranch && ranchCode(ranch.name) === selectedRanch;
   });
 
   document.getElementById('cattleCount').textContent = visible.length;
+
+  const visiblePastures = pastures.filter(p => {
+    if (selectedRanch === 'all') return true;
+
+    const ranch = ranches.find(r =>
+      String(r.id) === String(p.ranch_id)
+    );
+
+    return ranch && ranchCode(ranch.name) === selectedRanch;
+  });
+
   document.getElementById('pastureCount').textContent =
-    selectedRanch === 'all'
-      ? pastures.length
-      : pastures.filter(p => {
-          const ranch = ranches.find(r => r.id === p.ranch_id);
-          return ranch && ranchCode(ranch.name) === selectedRanch;
-        }).length;
+    visiblePastures.length;
 
   document.getElementById('cattleListTitle').textContent =
-    selectedRanch === 'all' ? 'All Cattle Records' : ranchLabels[selectedRanch];
+    selectedRanch === 'all'
+      ? 'All Cattle Records'
+      : ranchLabels[selectedRanch];
 
   const list = document.getElementById('cattleList');
   list.innerHTML = '';
 
   if (!visible.length) {
-    list.innerHTML = '<div class="empty">No cattle records yet. Use Add Cattle to enter your first animal.</div>';
+    list.innerHTML =
+      '<div class="empty">No cattle records yet. Use Add Cattle to enter your first animal.</div>';
     return;
   }
 
   visible.forEach(c => {
-    const ranch = ranches.find(r => r.id === c.ranch_id);
-    const pasture = pastures.find(p => p.id === c.pasture_id);
+    const ranch = ranches.find(r =>
+      String(r.id) === String(c.ranch_id)
+    );
+
+    const pasture = pastures.find(p =>
+      String(p.id) === String(c.pasture_id)
+    );
 
     const card = document.createElement('div');
     card.className = 'cattle-card';
@@ -548,10 +570,14 @@ function renderCattle() {
   });
 }
 
-document.getElementById('ranch').addEventListener('change', updatePastureOptions);
+document.getElementById('ranch').addEventListener(
+  'change',
+  updatePastureOptions
+);
 
 document.getElementById('showAddForm').addEventListener('click', () => {
   document.getElementById('cattleForm').style.display = 'block';
+  updatePastureOptions();
   document.getElementById('earTag').focus();
 });
 
@@ -574,92 +600,122 @@ document.querySelectorAll('.ranch-choice').forEach(button => {
       ranchLabels[selectedRanch];
 
     if (selectedRanch !== 'all') {
-      const match = ranches.find(r => ranchCode(r.name) === selectedRanch);
-      if (match) document.getElementById('ranch').value = match.id;
+      const match = ranches.find(r =>
+        ranchCode(r.name) === selectedRanch
+      );
+
+      if (match) {
+        document.getElementById('ranch').value = String(match.id);
+        updatePastureOptions();
+      }
     }
 
     renderCattle();
   });
 });
 
-document.getElementById('cattleForm').addEventListener('submit', async event => {
-  event.preventDefault();
+document.getElementById('cattleForm').addEventListener(
+  'submit',
+  async event => {
+    event.preventDefault();
 
-  const button = document.getElementById('saveCattle');
-  const message = document.getElementById('formMessage');
+    const button = document.getElementById('saveCattle');
+    const message = document.getElementById('formMessage');
 
-  button.disabled = true;
-  button.textContent = 'Saving...';
-  message.textContent = '';
-
-  try {
-    const ranchId = document.getElementById('ranch').value;
-    const pastureId = document.getElementById('pasture').value;
-    const earTag = document.getElementById('earTag').value.trim();
-    const name = document.getElementById('cowName').value.trim();
-    const description = document.getElementById('description').value.trim();
-    const photoFile = document.getElementById('photo').files[0];
-
-    if (!ranchId || !pastureId || !earTag) {
-      throw new Error('Please enter an ear tag and select a ranch and pasture.');
-    }
-
-    let photoUrl = null;
-
-    if (photoFile) {
-      const extension = photoFile.name.split('.').pop().toLowerCase();
-      const filePath = ranchId + '/' + crypto.randomUUID() + '.' + extension;
-
-      const { error: uploadError } = await db.storage
-        .from('cattle-photos')
-        .upload(filePath, photoFile, { upsert: false });
-
-      if (uploadError) throw uploadError;
-
-      const { data: publicData } = db.storage
-        .from('cattle-photos')
-        .getPublicUrl(filePath);
-
-      photoUrl = publicData.publicUrl;
-    }
-
-    const { error } = await db.from('cattle').insert({
-      ranch_id: ranchId,
-      pasture_id: pastureId,
-      ear_tag: earTag,
-      name: name || null,
-      description: description || null,
-      photo_url: photoUrl
-    });
-
-    if (error) throw error;
-
-    document.getElementById('cattleForm').reset();
-    document.getElementById('cattleForm').style.display = 'none';
-
-    await loadCattle();
-    updatePastureOptions();
-
+    button.disabled = true;
+    button.textContent = 'Saving...';
     message.textContent = '';
-    showMessage('Cattle record saved successfully.');
-  } catch (error) {
-    message.textContent = error.message || 'Unable to save cattle record.';
-    message.style.color = '#a12b20';
-  } finally {
-    button.disabled = false;
-    button.textContent = 'Save Cattle Record';
+
+    try {
+      const ranchId = document.getElementById('ranch').value;
+      const pastureId = document.getElementById('pasture').value;
+      const earTag = document.getElementById('earTag').value.trim();
+      const name = document.getElementById('cowName').value.trim();
+      const description = document.getElementById('description').value.trim();
+      const photoFile = document.getElementById('photo').files[0];
+
+      if (!ranchId || !pastureId || !earTag) {
+        throw new Error(
+          'Please enter an ear tag and select a ranch and pasture.'
+        );
+      }
+
+      const selectedPasture = pastures.find(p =>
+        String(p.id) === String(pastureId) &&
+        String(p.ranch_id) === String(ranchId)
+      );
+
+      if (!selectedPasture) {
+        throw new Error(
+          'The selected pasture does not belong to the selected ranch.'
+        );
+      }
+
+      let photoUrl = null;
+
+      if (photoFile) {
+        const extension =
+          photoFile.name.split('.').pop().toLowerCase();
+
+        const filePath =
+          ranchId + '/' + crypto.randomUUID() + '.' + extension;
+
+        const { error: uploadError } = await db.storage
+          .from('cattle-photos')
+          .upload(filePath, photoFile, { upsert: false });
+
+        if (uploadError) throw uploadError;
+
+        const { data: publicData } = db.storage
+          .from('cattle-photos')
+          .getPublicUrl(filePath);
+
+        photoUrl = publicData.publicUrl;
+      }
+
+      const { error } = await db.from('cattle').insert({
+        ranch_id: ranchId,
+        pasture_id: pastureId,
+        ear_tag: earTag,
+        name: name || null,
+        description: description || null,
+        photo_url: photoUrl
+      });
+
+      if (error) throw error;
+
+      document.getElementById('cattleForm').reset();
+      document.getElementById('cattleForm').style.display = 'none';
+
+      await loadCattle();
+      updatePastureOptions();
+
+      showMessage('Cattle record saved successfully.');
+    } catch (error) {
+      message.textContent =
+        error.message || 'Unable to save cattle record.';
+      message.style.color = '#a12b20';
+    } finally {
+      button.disabled = false;
+      button.textContent = 'Save Cattle Record';
+    }
   }
-});
+);
 
 async function initializeApp() {
   try {
     showMessage('Connecting to ranch records...');
+
     await loadRanches();
     await loadPastures();
     await loadCattle();
+
     showMessage('Ranch records loaded.');
   } catch (error) {
-    showMessage('Connection error: ' + (error.message || error), true);
+    showMessage(
+      'Connection error: ' + (error.message || error),
+      true
+    );
   }
 }
 

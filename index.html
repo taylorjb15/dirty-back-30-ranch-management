@@ -148,6 +148,24 @@ function updateCalfFields(){
  wrap.style.display=isCalfType(type)?'block':'none';
  if(isCalfType(type))updateMotherOptions(document.getElementById('mother').value);
 }
+function animalTypeRank(type){
+ const order={'Bull':0,'Cow':1,'Bull Calf':2,'Heifer Calf':3};
+ return Object.prototype.hasOwnProperty.call(order,type)?order[type]:4;
+}
+function animalSequenceMap(){
+ const sequence={},ordered=[...cattle].sort((a,b)=>{
+  const dateA=a.created_at||'',dateB=b.created_at||'';
+  return dateA.localeCompare(dateB)||String(a.id).localeCompare(String(b.id));
+ });
+ ordered.forEach(c=>{
+  const type=c.animal_type;
+  if(!['Bull','Cow','Bull Calf','Heifer Calf'].includes(type))return;
+  const key=String(c.ranch_id)+'|'+type;
+  sequence[key]=(sequence[key]||0)+1;
+  sequence[c.id]=sequence[key];
+ });
+ return sequence;
+}
 function renderCattle(){
  const visible=cattle.filter(c=>selectedRanch==='all'||(()=>{const r=ranches.find(x=>String(x.id)===String(c.ranch_id));return r&&ranchCode(r.name)===selectedRanch;})());
  const active=visible.filter(c=>!c.date_died);
@@ -157,6 +175,16 @@ function renderCattle(){
  document.getElementById('cattleCount').textContent=active.length;
  document.getElementById('pastureCount').textContent=pastures.filter(p=>selectedRanch==='all'||(()=>{const r=ranches.find(x=>String(x.id)===String(p.ranch_id));return r&&ranchCode(r.name)===selectedRanch;})()).length;
  document.getElementById('cattleListTitle').textContent=selectedRanch==='all'?'All Cattle Records':ranchLabels[selectedRanch];
+ const sequence=animalSequenceMap();
+ visible.sort((a,b)=>{
+  const typeDifference=animalTypeRank(a.animal_type)-animalTypeRank(b.animal_type);
+  if(typeDifference)return typeDifference;
+  const ranchA=ranches.find(r=>String(r.id)===String(a.ranch_id));
+  const ranchB=ranches.find(r=>String(r.id)===String(b.ranch_id));
+  const ranchDifference=String(ranchA?.name||'').localeCompare(String(ranchB?.name||''));
+  if(ranchDifference)return ranchDifference;
+  return (sequence[a.id]||0)-(sequence[b.id]||0);
+ });
  const list=document.getElementById('cattleList');list.innerHTML='';
  if(!visible.length){list.innerHTML='<div class="empty">No cattle records yet. Use Add Cattle to enter your first animal.</div>';return;}
  visible.forEach(c=>{
@@ -164,7 +192,9 @@ function renderCattle(){
   const card=document.createElement('div');card.className='cattle-card';
   const photo=document.createElement('img');photo.className='cattle-photo';photo.alt='Cattle photo';photo.src=c.photo_url||'data:image/svg+xml;charset=UTF-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"><rect width="100" height="100" fill="#eadfce"/><text x="50" y="59" font-size="48" text-anchor="middle">🐄</text></svg>');
   const info=document.createElement('div');info.className='cattle-info';
-  const name=document.createElement('strong');name.textContent=c.name||'Unnamed Animal';
+  const name=document.createElement('strong');
+  const numberedType=['Bull','Cow','Bull Calf','Heifer Calf'].includes(c.animal_type)?c.animal_type+' '+(sequence[c.id]||''): (c.animal_type||'Animal');
+  name.textContent=numberedType+(c.name?' — '+c.name:'');
   const tag=document.createElement('p');tag.textContent=c.ear_tag?'Ear Tag: '+c.ear_tag:'No ear tag recorded';
   const type=document.createElement('p');type.textContent='Type: '+(c.animal_type||'Not set');
   const location=document.createElement('p');location.textContent=(ranch?ranch.name:'Unknown Ranch')+(pasture?' · '+pasture.name:'');

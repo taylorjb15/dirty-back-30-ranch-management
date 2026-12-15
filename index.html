@@ -1,4 +1,4 @@
- <!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -221,7 +221,7 @@ document.getElementById('cattleForm').addEventListener('submit',async event=>{
    const {error:uploadError}=await db.storage.from('cattle-photos').upload(path,photoFile,{upsert:false});if(uploadError)throw uploadError;
    photoUrl=db.storage.from('cattle-photos').getPublicUrl(path).data.publicUrl;
   }
-  const record={ranch_id:ranchId,pasture_id:pastureId,ear_tag:earTag,name:document.getElementById('cowName').value.trim()||null,
+  const record={ranch_id:ranchId,pasture_id:pastureId,ear_tag:earTag||null,name:document.getElementById('cowName').value.trim()||null,
    animal_type:animalType,mother_cattle_id:isCalfType(animalType)?motherId:null,date_born:born,date_died:died,
    description:document.getElementById('description').value.trim()||null,photo_url:photoUrl};
   let result;

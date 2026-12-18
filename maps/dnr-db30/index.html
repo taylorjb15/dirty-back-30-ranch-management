@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#263d2c">
 <title>Pastures & Fencing | Dirty Back 30 Ranch Management</title>
-<!-- Supabase-connected map editor version -->
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.draw/1.0.4/leaflet.draw.css">
 <style>
@@ -15,28 +14,27 @@ header{background:linear-gradient(110deg,#17251c,#40543a);color:white;padding:18
 header a{color:#f0d7aa;text-decoration:none;font-size:13px}h1{font:28px Georgia,serif;margin:10px 0 4px}
 header p{font-size:13px;color:#e0e7dc;margin:0;line-height:1.5}
 main{max-width:1250px;margin:auto;padding:16px}
-.toolbar,.details{background:var(--paper);border:1px solid var(--line);border-radius:13px;padding:14px;margin-bottom:12px}
+.toolbar,.details,.login-card{background:var(--paper);border:1px solid var(--line);border-radius:13px;padding:14px;margin-bottom:12px}
 .toolbar{display:flex;flex-wrap:wrap;align-items:end;gap:10px}
 .field{display:flex;flex-direction:column;gap:5px;min-width:155px;flex:1}
 label{font-size:11px;font-weight:bold;color:var(--muted);text-transform:uppercase;letter-spacing:.7px}
 select,input{font:14px Arial;padding:10px;border:1px solid #ccd2c8;border-radius:8px;background:white;color:#202820;width:100%}
 button{border:0;border-radius:8px;padding:11px 14px;background:var(--forest);color:white;font-weight:bold;cursor:pointer}
 button.secondary{background:#e8eee3;color:var(--forest);border:1px solid #d7dfd2}
-button.danger{background:#8b3d32}
+button:disabled{opacity:.55;cursor:wait}
 #map{height:min(68vh,720px);min-height:420px;border:1px solid #d8d8ce;border-radius:13px;background:#e8e4d8}
 .legend{display:flex;flex-wrap:wrap;gap:13px;padding:11px 2px;font-size:12px;color:#39443a}
 .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}
-.details h2{font:20px Georgia,serif;margin:0 0 8px}.details p{font-size:12px;color:var(--muted);line-height:1.5}
+.details h2,.login-card h2{font:20px Georgia,serif;margin:0 0 8px}
 #featureList{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px}
 .feature{background:#f8f7f1;border:1px solid var(--line);border-radius:9px;padding:10px;font-size:12px}
 .feature strong{display:block;margin-bottom:4px}
 .note{font-size:11px;color:var(--muted);line-height:1.5;margin-top:10px}
-#status{font-size:12px;color:#315d3c;margin-left:auto}
-#loginGate{max-width:440px;margin:35px auto;background:var(--paper);padding:24px;border-radius:14px;border:1px solid var(--line)}
-#loginGate h2{font:24px Georgia,serif;margin:0 0 8px}#loginGate p{font-size:13px;line-height:1.5;color:var(--muted)}
-#loginGate label{display:block;margin:12px 0 5px}#loginGate button{width:100%;margin-top:14px}
-#loginMessage{font-size:12px;color:#8b3d32;min-height:18px}
-#app{display:none}.top-actions{display:flex;gap:8px;align-items:center;justify-content:flex-end;padding:8px 16px;max-width:1250px;margin:auto}
+#status,#loginStatus{font-size:12px;color:#315d3c;margin-left:auto;min-height:16px}
+#loginStatus{margin:10px 0 0;color:#8b3d32}
+#appArea{display:none}.login-wrap{max-width:480px;margin:35px auto;padding:0 12px}
+.login-card .field{margin:12px 0}.login-card button{width:100%;margin-top:6px}
+.topline{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 @media(max-width:650px){main{padding:10px}header{padding:16px}h1{font-size:24px}#map{height:62vh;min-height:380px}.toolbar button{flex:1}}
 </style>
 </head>
@@ -47,298 +45,446 @@ button.danger{background:#8b3d32}
   <p>Combined property map · Dirty Back 30 on the left · DNR Ranch on the right</p>
 </header>
 
-<section id="loginGate">
-  <h2>Ranch Login</h2>
-  <p>Sign in with your ranch management account to open the shared property map.</p>
-  <form id="loginForm">
-    <label for="email">Email address</label>
-    <input id="email" type="email" autocomplete="username" required>
-    <label for="password">Password</label>
-    <input id="password" type="password" autocomplete="current-password" required>
-    <button type="submit" id="loginButton">Sign In</button>
-  </form>
-  <div id="loginMessage" role="status"></div>
-</section>
-
-<div id="app">
-  <div class="top-actions">
-    <span id="signedInAs" style="font-size:12px;color:#596457"></span>
-    <button id="signOut" class="secondary">Sign Out</button>
-  </div>
-  <main>
-    <section class="toolbar">
+<div id="loginArea" class="login-wrap">
+  <section class="login-card">
+    <h2>Ranch Map Login</h2>
+    <p>Sign in with your authorized ranch account to view and edit the shared map.</p>
+    <form id="loginForm">
       <div class="field">
-        <label for="ranch">Ranch for new items</label>
-        <select id="ranch">
-          <option value="db30">Dirty Back 30 Ranch</option>
-          <option value="dnr">DNR Ranch</option>
-        </select>
+        <label for="email">Email address</label>
+        <input id="email" type="email" autocomplete="username" required>
       </div>
       <div class="field">
-        <label for="kind">What are you adding?</label>
-        <select id="kind">
-          <option value="pasture">Pasture boundary</option>
-          <option value="fence">Fence segment</option>
-          <option value="gate">Gate</option>
-          <option value="water">Water source</option>
-        </select>
+        <label for="password">Password</label>
+        <input id="password" type="password" autocomplete="current-password" required>
       </div>
-      <button id="save">Save to Cloud</button>
-      <button id="export" class="secondary">Export Backup</button>
-      <span id="status">Checking account…</span>
-    </section>
-    <div id="map"></div>
-    <div class="legend">
-      <span><i class="dot" style="background:#2e8b57"></i>Good fence</span>
-      <span><i class="dot" style="background:#e1b52d"></i>Needs attention</span>
-      <span><i class="dot" style="background:#c9473b"></i>Needs repair</span>
-      <span><i class="dot" style="background:#328ac4"></i>Recently repaired / installed</span>
-      <span>Pasture boundaries: shaded outline</span><span>Gate: brown marker</span><span>Water: blue marker</span>
-    </div>
-    <section class="details">
-      <h2>Map Items</h2>
-      <div id="featureList"><div class="feature">Loading shared map items…</div></div>
-      <p class="note"><strong>Cloud storage:</strong> Changes are saved to Supabase when you select Save to Cloud. The Export Backup button downloads a GeoJSON backup. Keep a backup before making major edits.</p>
-    </section>
-  </main>
+      <button id="loginButton" type="submit">Sign In</button>
+      <div id="loginStatus" role="status"></div>
+    </form>
+  </section>
 </div>
 
-<script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+<div id="appArea">
+<main>
+  <section class="toolbar">
+    <div class="field">
+      <label for="ranch">Ranch for new items</label>
+      <select id="ranch">
+        <option value="db30">Dirty Back 30 Ranch</option>
+        <option value="dnr">DNR Ranch</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="kind">What are you adding?</label>
+      <select id="kind">
+        <option value="pasture">Pasture boundary</option>
+        <option value="fence">Fence segment</option>
+        <option value="gate">Gate</option>
+        <option value="water">Water source</option>
+      </select>
+    </div>
+    <button id="save">Save Map Changes</button>
+    <button id="export" class="secondary">Export Backup</button>
+    <button id="signOut" class="secondary">Sign Out</button>
+    <span id="status">Loading map…</span>
+  </section>
+  <div id="map"></div>
+  <div class="legend">
+    <span><i class="dot" style="background:#2e8b57"></i>Good fence</span>
+    <span><i class="dot" style="background:#e1b52d"></i>Needs attention</span>
+    <span><i class="dot" style="background:#c9473b"></i>Needs repair</span>
+    <span><i class="dot" style="background:#328ac4"></i>Recently repaired / installed</span>
+    <span>Pasture boundaries: shaded outline</span>
+    <span>Gate: brown marker</span>
+    <span>Water: blue marker</span>
+  </div>
+  <section class="details">
+    <h2>Map Items</h2>
+    <div id="featureList"><div class="feature">Loading map items…</div></div>
+    <p class="note"><strong>Map saving:</strong> Map items are saved to the shared Supabase database when you click Save Map Changes. Export Backup creates a local GeoJSON backup file.</p>
+  </section>
+</main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.draw/1.0.4/leaflet.draw.js"></script>
 <script>
+"use strict";
+
+/* Supabase project settings */
 const SUPABASE_URL = "https://sadzmikbhlwowbgorzqt.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_NC4kOXp_vZm7CGcO27raAA_ymSOuHHE";
 const AERIAL_IMAGE = "ranch-aerial.png";
-const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-let ranchIds = {};
+
+/* IMPORTANT: use sbClient as the client variable name throughout this file.
+   Do not declare another variable named supabase. */
+const sbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+const loginArea = document.getElementById("loginArea");
+const appArea = document.getElementById("appArea");
+const loginForm = document.getElementById("loginForm");
+const loginButton = document.getElementById("loginButton");
+const loginStatus = document.getElementById("loginStatus");
+const statusEl = document.getElementById("status");
+
 let currentUser = null;
+let ranchIds = {};
 let map = null;
 let drawn = null;
-let pendingDeletes = [];
+let mapInitialized = false;
+const dbRowsById = new Map();
 
-const loginGate = document.getElementById("loginGate");
-const app = document.getElementById("app");
-const statusEl = document.getElementById("status");
-function setStatus(message){statusEl.textContent=message;}
-function showLogin(message=""){
-  loginGate.style.display="block";app.style.display="none";
-  document.getElementById("loginMessage").textContent=message;
+function setLoginMessage(message, isError=true) {
+  loginStatus.textContent = message || "";
+  loginStatus.style.color = isError ? "#8b3d32" : "#315d3c";
 }
-function showApp(){
-  loginGate.style.display="none";app.style.display="block";
-  document.getElementById("signedInAs").textContent=currentUser?.email||"Signed in";
+function setStatus(message) {
+  statusEl.textContent = message || "";
 }
-async function verifyAndOpen(session){
-  if(!session?.user){currentUser=null;showLogin();return false;}
-  const {data:profile,error}=await supabase.from("user_profiles")
-    .select("is_active,role").eq("user_id",session.user.id).maybeSingle();
-  if(error){showLogin("Could not verify your ranch account: "+error.message);return false;}
-  if(!profile || profile.is_active!==true){
-    await supabase.auth.signOut();
-    currentUser=null;
-    showLogin("This account is not active yet. Ask a ranch administrator to activate it.");
+function showLogin(message="") {
+  loginArea.style.display = "block";
+  appArea.style.display = "none";
+  setLoginMessage(message);
+}
+function showApp() {
+  loginArea.style.display = "none";
+  appArea.style.display = "block";
+}
+function escapeHtml(value) {
+  return String(value ?? "").replace(/[&<>"']/g, c => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  }[c]));
+}
+
+async function verifyUser(user) {
+  if (!user) {
+    currentUser = null;
+    showLogin();
     return false;
   }
-  currentUser=session.user;
+  const { data, error } = await sbClient
+    .from("user_profiles")
+    .select("user_id,email,role,is_active")
+    .eq("user_id", user.id)
+    .maybeSingle();
+
+  if (error) {
+    console.error("Profile check failed:", error);
+    await sbClient.auth.signOut();
+    showLogin("Could not verify your ranch account: " + error.message);
+    return false;
+  }
+  if (!data || data.is_active !== true) {
+    await sbClient.auth.signOut();
+    showLogin("This account is not active. Ask an administrator to activate it.");
+    return false;
+  }
+  currentUser = user;
   showApp();
+  await initializeMapAndLoad();
   return true;
 }
-document.getElementById("loginForm").addEventListener("submit",async e=>{
-  e.preventDefault();
-  const button=document.getElementById("loginButton");
-  button.disabled=true;button.textContent="Signing in…";
-  const {data,error}=await supabase.auth.signInWithPassword({
-    email:document.getElementById("email").value.trim(),
-    password:document.getElementById("password").value
-  });
-  button.disabled=false;button.textContent="Sign In";
-  if(error){showLogin(error.message);return;}
-  const ok=await verifyAndOpen(data.session);
-  if(ok) await startMap();
-});
-document.getElementById("signOut").addEventListener("click",async()=>{
-  await supabase.auth.signOut();currentUser=null;showLogin("You have been signed out.");
-});
 
-async function initialize(){
-  if(typeof L==="undefined"){showLogin("The map library did not load. Check your internet connection and refresh.");return;}
-  const {data:{session},error}=await supabase.auth.getSession();
-  if(error){showLogin(error.message);return;}
-  if(await verifyAndOpen(session)) await startMap();
-}
-initialize();
+loginForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  loginButton.disabled = true;
+  loginButton.textContent = "Signing in…";
+  setLoginMessage("Checking your account…", false);
 
-async function startMap(){
-  if(map){await loadCloudFeatures();return;}
-  map=L.map("map",{crs:L.CRS.Simple,minZoom:-2,maxZoom:4,zoomSnap:.25});
-  drawn=new L.FeatureGroup();map.addLayer(drawn);
-  let imageBounds=[[0,0],[1000,1500]];
-  const image=new Image();
-  image.onload=()=>{
-    imageBounds=[[0,0],[image.naturalHeight,image.naturalWidth]];
-    L.imageOverlay(AERIAL_IMAGE,imageBounds).addTo(map);map.fitBounds(imageBounds);
-  };
-  image.onerror=()=>{
-    map.fitBounds(imageBounds);
-    L.rectangle(imageBounds,{color:"#9a9a86",weight:1,fillColor:"#e8e4d8",fillOpacity:.35})
-      .addTo(map).bindPopup("Aerial image missing. Confirm ranch-aerial.png is in this folder.");
-  };
-  image.src=AERIAL_IMAGE;
-  map.addControl(new L.Control.Draw({
-    position:"topright",
-    draw:{polygon:{allowIntersection:false,showArea:true,shapeOptions:{color:"#a87937",weight:3,fillOpacity:.12}},
-      polyline:{shapeOptions:{color:"#2e8b57",weight:5}},marker:true,
-      rectangle:false,circle:false,circlemarker:false},
-    edit:{featureGroup:drawn,remove:true}
-  }));
-  map.on(L.Draw.Event.CREATED,e=>{
-    const kind=document.getElementById("kind").value;
-    const ranch=document.getElementById("ranch").value;
-    const feature=e.layer.toGeoJSON();
-    feature.properties={id:crypto.randomUUID(),kind,ranch,name:"",condition:kind==="fence"?"attention":null,
-      conditionLabel:kind==="fence"?"attention":"",fenceType:"5-strand barbed wire",lastWorkDate:"",notes:""};
-    const layer=addFeature(feature);showDetails(layer);renderList();
-    setStatus("New item added. Select Save to Cloud.");
-  });
-  map.on(L.Draw.Event.EDITED,()=>setStatus("Map edited. Select Save to Cloud."));
-  map.on(L.Draw.Event.DELETED,e=>{
-    e.layers.eachLayer(layer=>{const id=layer.feature?.properties?.id;if(id)pendingDeletes.push(id);});
-    setStatus("Item removed from map. Select Save to Cloud to confirm deletion.");
-    renderList();
-  });
-  document.getElementById("save").addEventListener("click",saveCloud);
-  document.getElementById("export").addEventListener("click",exportBackup);
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+
   try {
-    await loadRanches();
-    await loadCloudFeatures();
-  } catch(err) {
-    setStatus("Setup error: "+err.message);
-    console.error(err);
+    const { data, error } = await sbClient.auth.signInWithPassword({ email, password });
+    if (error) {
+      setLoginMessage(error.message);
+      return;
+    }
+    await verifyUser(data.user);
+  } catch (err) {
+    console.error("Sign-in error:", err);
+    setLoginMessage(err.message || "Sign-in failed. Check the browser console for details.");
+  } finally {
+    loginButton.disabled = false;
+    loginButton.textContent = "Sign In";
   }
+});
+
+document.getElementById("signOut").addEventListener("click", async () => {
+  setStatus("Signing out…");
+  const { error } = await sbClient.auth.signOut();
+  if (error) {
+    setStatus("Sign out error: " + error.message);
+    return;
+  }
+  currentUser = null;
+  showLogin("You have signed out.");
+});
+
+async function loadRanches() {
+  const { data, error } = await sbClient.from("ranches").select("id,name");
+  if (error) throw new Error("Could not load ranch list: " + error.message);
+
+  const db30 = data.find(r => r.name.toLowerCase().includes("dirty back 30"));
+  const dnr = data.find(r => r.name.toLowerCase().includes("dnr"));
+  if (!db30 || !dnr) {
+    throw new Error("Could not find both Dirty Back 30 Ranch and DNR Ranch in the ranches table.");
+  }
+  ranchIds = { db30: db30.id, dnr: dnr.id };
 }
-function styleFor(feature){
-  const p=feature.properties||{};
-  if(p.kind==="pasture")return {color:p.ranch==="db30"?"#397a50":"#bd9250",weight:3,fillOpacity:.12};
-  if(p.kind==="fence"){
-    const colors={good:"#2e8b57",attention:"#e1b52d",repair:"#c9473b",recent:"#328ac4"};
-    return {color:colors[p.condition]||"#e1b52d",weight:5};
+
+function featureStyle(feature) {
+  const p = feature.properties || {};
+  if (p.kind === "pasture") {
+    return {color:p.ranch === "db30" ? "#397a50" : "#bd9250",weight:3,fillOpacity:0.12};
+  }
+  if (p.kind === "fence") {
+    const colors = {good:"#2e8b57",attention:"#e1b52d",repair:"#c9473b",recent:"#328ac4"};
+    return {color:colors[p.condition] || "#e1b52d",weight:5};
   }
   return {};
 }
-function addFeature(feature){
+
+function geoFeatureFromRow(row) {
+  const p = row.properties || {};
+  const ranch = row.ranch_id === ranchIds.db30 ? "db30" : "dnr";
+  return {
+    type:"Feature",
+    geometry:row.geometry_geojson,
+    properties:{...p,kind:row.feature_type,ranch,name:row.name,_dbId:row.id}
+  };
+}
+
+function addFeature(feature) {
   let layer;
-  if(feature.geometry.type==="Point"){
-    const p=feature.properties||{},color=p.kind==="gate"?"#8b5b2b":"#328ac4";
-    layer=L.circleMarker([feature.geometry.coordinates[1],feature.geometry.coordinates[0]],
-      {radius:p.kind==="gate"?8:7,color:"#fff",weight:2,fillColor:color,fillOpacity:1});
-  }else layer=L.geoJSON(feature,{style:()=>styleFor(feature)}).getLayers()[0];
-  layer.feature=feature;layer.on("click",()=>showDetails(layer));drawn.addLayer(layer);return layer;
-}
-function showDetails(layer){
-  const p=layer.feature?.properties||{};
-  const name=prompt("Name this "+p.kind+":",p.name||"");if(name===null)return;
-  p.name=name.trim()||"Unnamed "+p.kind;
-  if(p.kind==="fence"){
-    const condition=prompt("Fence condition: good, attention, repair, or recent",p.condition||"attention");
-    if(condition!==null&&["good","attention","repair","recent"].includes(condition.toLowerCase()))p.condition=condition.toLowerCase();
-    const type=prompt("Fence type (example: 5-strand barbed wire)",p.fenceType||"5-strand barbed wire");
-    if(type!==null)p.fenceType=type;
-    const repaired=prompt("Last repaired / installed date (YYYY-MM-DD, optional)",p.lastWorkDate||"");
-    if(repaired!==null)p.lastWorkDate=repaired;
-    const notes=prompt("Notes / work needed",p.notes||"");if(notes!==null)p.notes=notes;
-  }else{const notes=prompt("Notes (optional)",p.notes||"");if(notes!==null)p.notes=notes;}
-  p.conditionLabel=p.kind==="fence"?(p.condition||"attention"):"";
-  layer.feature.properties=p;
-  if(p.kind==="fence"){const geo=layer.toGeoJSON();layer.setStyle(styleFor({properties:p,geometry:geo.geometry}));}
-  setStatus("Item details changed. Select Save to Cloud.");renderList();
-}
-async function loadRanches(){
-  const {data,error}=await supabase.from("ranches").select("id,name");
-  if(error)throw new Error("Could not load ranch list: "+error.message);
-  for(const r of data||[]){
-    const n=(r.name||"").toLowerCase();
-    if(n.includes("dirty back 30"))ranchIds.db30=r.id;
-    else if(n.includes("dnr"))ranchIds.dnr=r.id;
+  const p = feature.properties || {};
+  if (feature.geometry.type === "Point") {
+    const color = p.kind === "gate" ? "#8b5b2b" : "#328ac4";
+    layer = L.circleMarker(
+      [feature.geometry.coordinates[1], feature.geometry.coordinates[0]],
+      {radius:p.kind === "gate" ? 8 : 7,color:"#fff",weight:2,fillColor:color,fillOpacity:1}
+    );
+  } else {
+    layer = L.geoJSON(feature,{style:() => featureStyle(feature)}).getLayers()[0];
   }
-  if(!ranchIds.db30||!ranchIds.dnr)throw new Error("Could not match both Dirty Back 30 Ranch and DNR Ranch in the ranches table. Check the ranch names in Supabase.");
+  layer.feature = feature;
+  layer.on("click", () => editFeatureDetails(layer));
+  drawn.addLayer(layer);
+  return layer;
 }
-async function loadCloudFeatures(){
-  try{
-    setStatus("Loading shared map…");
-    const {data,error}=await supabase.from("ranch_map_features")
-      .select("id,ranch_id,feature_type,name,geometry_geojson,properties")
-      .in("ranch_id",[ranchIds.db30,ranchIds.dnr]);
-    if(error)throw error;
-    drawn.clearLayers();pendingDeletes=[];
-    if((data||[]).length){
-      data.forEach(row=>{
-        const props={...(row.properties||{}),id:row.id,kind:row.feature_type,
-          ranch:row.ranch_id===ranchIds.db30?"db30":"dnr",name:row.name};
-        addFeature({...row.geometry_geojson,properties:props});
-      });
-      setStatus("Shared map loaded from cloud.");
-    } else {
-      // Preserve any older browser-only draft and let the user upload it.
-      const oldDraft=JSON.parse(localStorage.getItem("db30_dnr_pastures_map_draft_v1")||"[]");
-      oldDraft.forEach(feature=>{
-        feature.properties=feature.properties||{};
-        feature.properties.id=feature.properties.id||crypto.randomUUID();
-        addFeature(feature);
-      });
-      setStatus(oldDraft.length
-        ? "Found your older browser draft. Select Save to Cloud to upload it."
-        : "Cloud map is empty. Draw your first map item.");
+
+function layerAsFeature(layer) {
+  const feature = layer.toGeoJSON();
+  feature.properties = layer.feature?.properties || {};
+  return feature;
+}
+
+function renderList() {
+  const box = document.getElementById("featureList");
+  const items = [];
+  drawn.eachLayer(layer => items.push(layer.feature?.properties || {}));
+  if (!items.length) {
+    box.innerHTML = '<div class="feature">No map items yet. Use the drawing tools to add a pasture, fence, gate, or water source.</div>';
+    return;
+  }
+  box.innerHTML = "";
+  items.forEach(p => {
+    const div = document.createElement("div");
+    div.className = "feature";
+    const ranchName = p.ranch === "db30" ? "Dirty Back 30" : "DNR Ranch";
+    div.innerHTML = "<strong>" + escapeHtml(p.name || ("Unnamed " + p.kind)) + "</strong>" +
+      escapeHtml(ranchName + " · " + (p.kind || "item") + (p.condition ? " · " + p.condition : ""));
+    box.appendChild(div);
+  });
+}
+
+function editFeatureDetails(layer) {
+  const p = layer.feature.properties || {};
+  const name = prompt("Name this " + p.kind + ":", p.name || "");
+  if (name === null) return;
+  p.name = name.trim() || "Unnamed " + p.kind;
+
+  if (p.kind === "fence") {
+    const condition = prompt("Fence condition: good, attention, repair, or recent", p.condition || "attention");
+    if (condition !== null && ["good","attention","repair","recent"].includes(condition.toLowerCase())) {
+      p.condition = condition.toLowerCase();
     }
-    renderList();
-  }catch(err){setStatus("Map load failed: "+err.message);console.error(err);}
+    const fenceType = prompt("Fence type (example: 5-strand barbed wire)", p.fenceType || "5-strand barbed wire");
+    if (fenceType !== null) p.fenceType = fenceType;
+    const workDate = prompt("Last repaired / installed date (YYYY-MM-DD, optional)", p.lastWorkDate || "");
+    if (workDate !== null) p.lastWorkDate = workDate;
+    const notes = prompt("Notes / work needed", p.notes || "");
+    if (notes !== null) p.notes = notes;
+  } else {
+    const notes = prompt("Notes (optional)", p.notes || "");
+    if (notes !== null) p.notes = notes;
+  }
+
+  layer.feature.properties = p;
+  if (p.kind === "fence" && layer.setStyle) {
+    layer.setStyle(featureStyle(layer.feature));
+  }
+  renderList();
 }
-async function saveCloud(){
-  const button=document.getElementById("save");button.disabled=true;setStatus("Saving to Supabase…");
-  try{
-    const rows=[];
-    drawn.eachLayer(layer=>{
-      const feature=layer.toGeoJSON(),p=layer.feature?.properties||{};
-      const ranchId=ranchIds[p.ranch];
-      if(!ranchId)throw new Error("A map item has no valid ranch selected.");
-      const id=p.id||crypto.randomUUID();
-      p.id=id;layer.feature.properties=p;
-      rows.push({id,ranch_id:ranchId,feature_type:p.kind,name:p.name||"Unnamed "+p.kind,
-        geometry_geojson:feature.geometry,properties:p});
+
+async function loadMapFeatures() {
+  setStatus("Loading saved map items…");
+  const { data, error } = await sbClient
+    .from("ranch_map_features")
+    .select("id,ranch_id,feature_type,name,geometry_geojson,properties")
+    .in("ranch_id", [ranchIds.db30, ranchIds.dnr]);
+
+  if (error) throw new Error("Could not load map items: " + error.message);
+
+  drawn.clearLayers();
+  dbRowsById.clear();
+  (data || []).forEach(row => {
+    dbRowsById.set(row.id, row);
+    addFeature(geoFeatureFromRow(row));
+  });
+  renderList();
+  setStatus("Map loaded · " + (data || []).length + " saved item(s)");
+}
+
+async function saveMapFeatures() {
+  const button = document.getElementById("save");
+  button.disabled = true;
+  setStatus("Saving map to cloud…");
+  try {
+    const records = [];
+    drawn.eachLayer(layer => {
+      const feature = layerAsFeature(layer);
+      const p = feature.properties || {};
+      const ranchId = ranchIds[p.ranch];
+      if (!ranchId) throw new Error("A map item has an unknown ranch assignment.");
+      records.push({
+        id: p._dbId || crypto.randomUUID(),
+        ranch_id: ranchId,
+        feature_type: p.kind,
+        name: (p.name || ("Unnamed " + p.kind)).trim(),
+        geometry_geojson: feature.geometry,
+        properties: {...p, _dbId: undefined}
+      });
     });
-    if(rows.length){
-      const {error}=await supabase.from("ranch_map_features").upsert(rows,{onConflict:"id"});
-      if(error)throw error;
+
+    if (records.length) {
+      const { error } = await sbClient.from("ranch_map_features").upsert(records, {onConflict:"id"});
+      if (error) throw new Error(error.message);
     }
-    if(pendingDeletes.length){
-      const {error}=await supabase.from("ranch_map_features").delete().in("id",pendingDeletes);
-      if(error)throw error;
+    records.forEach(row => {
+      const p = row.properties || {};
+      p._dbId = row.id;
+      dbRowsById.set(row.id, row);
+    });
+    drawn.eachLayer(layer => {
+      const p = layer.feature.properties;
+      const matching = records.find(r => r.id === (p._dbId || ""));
+      if (matching) p._dbId = matching.id;
+    });
+    setStatus("Saved to cloud · " + records.length + " map item(s)");
+    renderList();
+  } catch (err) {
+    console.error("Map save error:", err);
+    setStatus("Save failed: " + err.message);
+    alert("The map could not be saved:\n" + err.message);
+  } finally {
+    button.disabled = false;
+  }
+}
+
+function exportBackup() {
+  const features = [];
+  drawn.eachLayer(layer => features.push(layerAsFeature(layer)));
+  const blob = new Blob([JSON.stringify({type:"FeatureCollection",features},null,2)],{type:"application/geo+json"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "db30-dnr-pastures-map-backup.geojson";
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+async function initializeMapAndLoad() {
+  try {
+    if (typeof L === "undefined" || !window.L || !L.Control.Draw) {
+      throw new Error("The map libraries did not load. Refresh the page and try again.");
     }
-    pendingDeletes=[];setStatus("Saved successfully to Supabase.");renderList();
-  }catch(err){setStatus("Save failed: "+err.message);console.error(err);}
-  finally{button.disabled=false;}
+    await loadRanches();
+
+    if (!mapInitialized) {
+      map = L.map("map",{crs:L.CRS.Simple,minZoom:-2,maxZoom:4,zoomSnap:0.25});
+      drawn = new L.FeatureGroup();
+      map.addLayer(drawn);
+
+      let imageBounds = [[0,0],[1000,1500]];
+      const aerial = new Image();
+      aerial.onload = () => {
+        imageBounds = [[0,0],[aerial.naturalHeight,aerial.naturalWidth]];
+        L.imageOverlay(AERIAL_IMAGE,imageBounds).addTo(map);
+        map.fitBounds(imageBounds);
+        setStatus("Aerial image loaded");
+      };
+      aerial.onerror = () => {
+        map.fitBounds(imageBounds);
+        L.rectangle(imageBounds,{color:"#9a9a86",weight:1,fillColor:"#e8e4d8",fillOpacity:.35})
+          .addTo(map).bindPopup("Confirm ranch-aerial.png is in this same folder.");
+        setStatus("Could not load ranch-aerial.png");
+      };
+      aerial.src = AERIAL_IMAGE;
+
+      map.addControl(new L.Control.Draw({
+        position:"topright",
+        draw:{
+          polygon:{allowIntersection:false,showArea:true,shapeOptions:{color:"#a87937",weight:3,fillOpacity:0.12}},
+          polyline:{shapeOptions:{color:"#2e8b57",weight:5}},
+          marker:true,rectangle:false,circle:false,circlemarker:false
+        },
+        edit:{featureGroup:drawn,remove:true}
+      }));
+
+      map.on(L.Draw.Event.CREATED,event => {
+        const kind = document.getElementById("kind").value;
+        const ranch = document.getElementById("ranch").value;
+        const feature = event.layer.toGeoJSON();
+        feature.properties = {
+          kind,ranch,name:"",condition:kind === "fence" ? "attention" : null,
+          fenceType:"5-strand barbed wire",lastWorkDate:"",notes:""
+        };
+        const layer = addFeature(feature);
+        editFeatureDetails(layer);
+        renderList();
+      });
+      map.on(L.Draw.Event.EDITED,renderList);
+      map.on(L.Draw.Event.DELETED,renderList);
+      mapInitialized = true;
+    }
+    await loadMapFeatures();
+  } catch (err) {
+    console.error("Map initialization error:",err);
+    setStatus("Map error: " + err.message);
+    alert("The map could not finish loading:\n" + err.message);
+  }
 }
-function renderList(){
-  const box=document.getElementById("featureList"),items=[];
-  drawn.eachLayer(layer=>items.push(layer.feature?.properties||{}));
-  if(!items.length){box.innerHTML='<div class="feature">No map items yet. Use the drawing tools to add a pasture, fence, gate, or water source.</div>';return;}
-  box.innerHTML="";
-  items.forEach(p=>{
-    const div=document.createElement("div");div.className="feature";
-    const ranch=p.ranch==="db30"?"Dirty Back 30":"DNR Ranch";
-    const strong=document.createElement("strong");strong.textContent=p.name||"Unnamed "+p.kind;
-    const detail=document.createElement("span");detail.textContent=ranch+" · "+(p.kind||"item")+" · "+(p.conditionLabel||"");
-    div.append(strong,detail);box.appendChild(div);
-  });
-}
-function exportBackup(){
-  const features=[];drawn.eachLayer(layer=>{
-    const f=layer.toGeoJSON();f.properties=layer.feature?.properties||{};features.push(f);
-  });
-  const blob=new Blob([JSON.stringify({type:"FeatureCollection",features},null,2)],{type:"application/geo+json"});
-  const url=URL.createObjectURL(blob),a=document.createElement("a");
-  a.href=url;a.download="db30-dnr-pastures-map-backup.geojson";a.click();URL.revokeObjectURL(url);
-}
+
+document.getElementById("save").addEventListener("click",saveMapFeatures);
+document.getElementById("export").addEventListener("click",exportBackup);
+
+/* Start by checking whether this browser already has a valid Supabase session. */
+(async function startApp() {
+  try {
+    const {data,error} = await sbClient.auth.getSession();
+    if (error) throw error;
+    if (data.session?.user) {
+      await verifyUser(data.session.user);
+    } else {
+      showLogin();
+    }
+  } catch (err) {
+    console.error("Startup error:",err);
+    showLogin("Could not start sign-in: " + err.message);
+  }
+})();
 </script>
 </body>
 </html>

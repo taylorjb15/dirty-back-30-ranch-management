@@ -1,5 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#263d2c">
+<title>DB30 & DNR Pastures and Fencing | Dirty Back 30 Ranch Management</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.draw/1.0.4/leaflet.draw.css">
+<style>
+:root{--pine:#17251c;--forest:#263d2c;--cream:#f5f2e9;--paper:#fffefa;--brass:#bd9250;--line:#e4e2d8;--muted:#737b70}
+*{box-sizing:border-box}body{margin:0;background:var(--cream);color:#202820;font-family:Arial,sans-serif}
+header{background:linear-gradient(110deg,#17251c,#40543a);color:white;padding:18px 20px}
+header a{color:#f0d7aa;text-decoration:none;font-size:13px}h1{font:28px Georgia,serif;margin:10px 0 4px}
+header p{font-size:13px;color:#e0e7dc;margin:0;line-height:1.5}
+main{max-width:1250px;margin:auto;padding:16px}
+.toolbar,.details{background:var(--paper);border:1px solid var(--line);border-radius:13px;padding:14px;margin-bottom:12px}
+.toolbar{display:flex;flex-wrap:wrap;align-items:end;gap:10px}
+.field{display:flex;flex-direction:column;gap:5px;min-width:155px;flex:1}
+label{font-size:11px;font-weight:bold;color:var(--muted);text-transform:uppercase;letter-spacing:.7px}
+select,input,textarea{font:14px Arial;padding:10px;border:1px solid #ccd2c8;border-radius:8px;background:white;color:#202820;width:100%}
+button{border:0;border-radius:8px;padding:11px 14px;background:var(--forest);color:white;font-weight:bold;cursor:pointer}
+button.secondary{background:#e8eee3;color:var(--forest);border:1px solid #d7dfd2}
+button.danger{background:#8b3d32}
+#map{height:min(68vh,720px);min-height:420px;border:1px solid #d8d8ce;border-radius:13px;background:#e8e4d8}
+.legend{display:flex;flex-wrap:wrap;gap:13px;padding:11px 2px;font-size:12px;color:#39443a}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}
+.details h2{font:20px Georgia,serif;margin:0 0 8px}.details p{font-size:12px;color:var(--muted);line-height:1.5}
+#featureList{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px}
+.feature{background:#f8f7f1;border:1px solid var(--line);border-radius:9px;padding:10px;font-size:12px}
+.feature strong{display:block;margin-bottom:4px}
+.note{font-size:11px;color:var(--muted);line-height:1.5;margin-top:10px}
+#status{font-size:12px;color:#315d3c;margin-left:auto}
+@media(max-width:650px){main{padding:10px}header{padding:16px}h1{font-size:24px}#map{height:62vh;min-height:380px}.toolbar button{flex:1}}
+</style>
+</head>
+<body>
+<header>
+  <a href="../../index.html">← Back to Ranch Dashboard</a>
+  <h1>Pastures & Fencing</h1>
+  <p>Combined property map · Dirty Back 30 on the left · DNR Ranch on the right</p>
+</header>
+<main>
+  <section class="toolbar">
+    <div class="field">
+      <label for="ranch">Ranch for new items</label>
+      <select id="ranch">
+        <option value="db30">Dirty Back 30 Ranch</option>
+        <option value="dnr">DNR Ranch</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="kind">What are you adding?</label>
+      <select id="kind">
+        <option value="pasture">Pasture boundary</option>
+        <option value="fence">Fence segment</option>
+        <option value="gate">Gate</option>
+        <option value="water">Water source</option>
+      </select>
+    </div>
+    <button id="save">Save Map Changes</button>
+    <button id="export" class="secondary">Export Backup</button>
+    <button id="clear" class="secondary">Clear Draft</button>
+    <span id="status">Loading map…</span>
+  </section>
 
-maps/
-└── dnr-db30/
-    ├── index.html
-    └── ranch-aerial.png
+  <div id="map"></div>
+  <div class="legend">
+    <span><i class="dot" style="background:#2e8b57"></i>Good fence</span>
+    <span><i class="dot" style="background:#e1b52d"></i>Needs attention</span>
+    <span><i class="dot" style="background:#c9473b"></i>Needs repair</span>
+    <span><i class="dot" style="background:#328ac4"></i>Recently repaired / installed</span>
+    <span>Pasture boundaries: shaded outline</span>
+    <span>Gate: brown marker</span>
+    <span>Water: blue marker</span>
+  </div>
+
+  <section class="details">
+    <h2>Map Items</h2>
+    <div id="featureList"><div class="feature">No map items yet. Use the drawing tools on the map to add your first pasture, fence, gate, or water source.</div></div>
+    <p class="note"><strong>Important:</strong> This first map editor saves its draft in this browser on this device. It is not yet connected to Supabase or shared between devices. Use Export Backup periodically. We'll connect cloud storage after the map layout and database access rules are confirmed.</p>
+  </section>
+</main>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.draw/1.0.4/leaflet.draw.js"></script>
+<script>
+const STORAGE_KEY = "db30_dnr_pastures_map_draft_v1";
+const AERIAL_IMAGE = "ranch-aerial.png";
+
+if (typeof L === "undefined") {
+  document.getElementById("status").textContent = "Map library did not load. Refresh the page or check your internet connection.";
+  throw new Error("Leaflet library did not load.");
+}
+
+const map = L.map("map", {crs:L.CRS.Simple,minZoom:-2,maxZoom:4,zoomSnap:0.25});
+const drawn = new L.FeatureGroup();
+map.addLayer(drawn);
+let imageBounds = [[0,0],[1000,1500]];
+
+const image = new Image();
+image.onload = () => {
+  const h = image.naturalHeight, w = image.naturalWidth;
+  imageBounds = [[0,0],[h,w]];
+  L.imageOverlay(AERIAL_IMAGE, imageBounds).addTo(map);
+  map.fitBounds(imageBounds);
+  document.getElementById("status").textContent = "Aerial image loaded";
+};
+image.onerror = () => {
+  map.fitBounds(imageBounds);
+  L.rectangle(imageBounds,{color:"#9a9a86",weight:1,fillColor:"#e8e4d8",fillOpacity:.35})
+    .addTo(map).bindPopup("The aerial image could not be loaded. Confirm the file is named ranch-aerial.png in this same folder.");
+  document.getElementById("status").textContent = "Could not load ranch-aerial.png";
+};
+image.src = AERIAL_IMAGE;
+
+const drawControl = new L.Control.Draw({
+  position:"topright",
+  draw:{
+    polygon:{allowIntersection:false,showArea:true,shapeOptions:{color:"#a87937",weight:3,fillOpacity:.12}},
+    polyline:{shapeOptions:{color:"#2e8b57",weight:5}},
+    marker:true,
+    rectangle:false,circle:false,circlemarker:false
+  },
+  edit:{featureGroup:drawn,remove:true}
+});
+map.addControl(drawControl);
+
+function styleFor(item){
+  const p=item.properties||{};
+  if(p.kind==="pasture") return {color:p.ranch==="db30"?"#397a50":"#bd9250",weight:3,fillOpacity:.12};
+  if(p.kind==="fence"){
+    const colors={good:"#2e8b57",attention:"#e1b52d",repair:"#c9473b",recent:"#328ac4"};
+    return {color:colors[p.condition]||"#e1b52d",weight:5};
+  }
+  return {};
+}
+function addFeature(feature){
+  let layer;
+  if(feature.geometry.type==="Point"){
+    const p=feature.properties||{};
+    const color=p.kind==="gate"?"#8b5b2b":"#328ac4";
+    layer=L.circleMarker([feature.geometry.coordinates[1],feature.geometry.coordinates[0]],{
+      radius:p.kind==="gate"?8:7,color:"#fff",weight:2,fillColor:color,fillOpacity:1
+    });
+  } else {
+    layer=L.geoJSON(feature,{style:()=>styleFor(feature)}).getLayers()[0];
+  }
+  layer.feature=feature;
+  layer.on("click",()=>showDetails(layer));
+  drawn.addLayer(layer);
+  return layer;
+}
+function geoJsonOf(layer){
+  const f=layer.toGeoJSON();
+  f.properties=layer.feature?.properties||{};
+  return f;
+}
+function saveDraft(){
+  const features=[];
+  drawn.eachLayer(layer=>features.push(geoJsonOf(layer)));
+  localStorage.setItem(STORAGE_KEY,JSON.stringify(features));
+  document.getElementById("status").textContent="Saved in this browser";
+  renderList();
+}
+function loadDraft(){
+  try{
+    const features=JSON.parse(localStorage.getItem(STORAGE_KEY)||"[]");
+    features.forEach(addFeature);
+    renderList();
+  }catch(e){console.error(e)}
+}
+function renderList(){
+  const box=document.getElementById("featureList");
+  const items=[];
+  drawn.eachLayer(layer=>items.push(layer.feature?.properties||{}));
+  if(!items.length){box.innerHTML='<div class="feature">No map items yet. Use the drawing tools on the map to add your first item.</div>';return;}
+  box.innerHTML="";
+  items.forEach(p=>{
+    const div=document.createElement("div");div.className="feature";
+    const ranch=p.ranch==="db30"?"Dirty Back 30":"DNR Ranch";
+    div.innerHTML="<strong>"+escapeHtml(p.name||"Unnamed "+p.kind)+"</strong>"+escapeHtml(ranch+" · "+(p.kind||"item"))+" · "+escapeHtml(p.conditionLabel||"");
+    box.appendChild(div);
+  });
+}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function showDetails(layer){
+  const p=layer.feature?.properties||{};
+  const name=prompt("Name this "+p.kind+":",p.name||"");
+  if(name===null)return;
+  p.name=name.trim()||"Unnamed "+p.kind;
+  if(p.kind==="fence"){
+    const condition=prompt("Fence condition: good, attention, repair, or recent",p.condition||"attention");
+    if(condition!==null && ["good","attention","repair","recent"].includes(condition.toLowerCase()))p.condition=condition.toLowerCase();
+    const type=prompt("Fence type (example: 5-strand barbed wire)",p.fenceType||"5-strand barbed wire");
+    if(type!==null)p.fenceType=type;
+    const repaired=prompt("Last repaired / installed date (YYYY-MM-DD, optional)",p.lastWorkDate||"");
+    if(repaired!==null)p.lastWorkDate=repaired;
+    const notes=prompt("Notes / work needed",p.notes||"");
+    if(notes!==null)p.notes=notes;
+  }else{
+    const notes=prompt("Notes (optional)",p.notes||"");
+    if(notes!==null)p.notes=notes;
+  }
+  p.conditionLabel=p.kind==="fence"?(p.condition||"attention"):"";
+  layer.feature.properties=p;
+  if(p.kind==="fence"){
+    const geo=layer.toGeoJSON();layer.setStyle(styleFor({properties:p,geometry:geo.geometry}));
+  }
+  saveDraft();
+}
+map.on(L.Draw.Event.CREATED,e=>{
+  const kind=document.getElementById("kind").value;
+  const ranch=document.getElementById("ranch").value;
+  const feature=e.layer.toGeoJSON();
+  feature.properties={kind,ranch,name:"",condition:kind==="fence"?"attention":null,conditionLabel:kind==="fence"?"attention":"",fenceType:"5-strand barbed wire",lastWorkDate:"",notes:""};
+  const layer=addFeature(feature);
+  showDetails(layer);
+});
+map.on(L.Draw.Event.EDITED,saveDraft);
+map.on(L.Draw.Event.DELETED,saveDraft);
+
+document.getElementById("save").addEventListener("click",saveDraft);
+document.getElementById("export").addEventListener("click",()=>{
+  const features=[];drawn.eachLayer(layer=>features.push(geoJsonOf(layer)));
+  const blob=new Blob([JSON.stringify({type:"FeatureCollection",features},null,2)],{type:"application/geo+json"});
+  const url=URL.createObjectURL(blob);const a=document.createElement("a");
+  a.href=url;a.download="db30-dnr-pastures-map-backup.geojson";a.click();URL.revokeObjectURL(url);
+});
+document.getElementById("clear").addEventListener("click",()=>{
+  if(!confirm("Clear the saved draft from this browser? Export a backup first if you need it."))return;
+  drawn.clearLayers();localStorage.removeItem(STORAGE_KEY);renderList();
+  document.getElementById("status").textContent="Draft cleared";
+});
+loadDraft();
+</script>
+</body>
+</html>

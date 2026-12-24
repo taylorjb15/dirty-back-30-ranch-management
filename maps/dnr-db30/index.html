@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#263d2c">
-<title>Pastures & Fencing | Dirty Back 30 Ranch Management</title>
+<title>Ranch Property Map | Dirty Back 30 Ranch Management</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.draw/1.0.4/leaflet.draw.css">
 <style>
@@ -41,7 +41,7 @@ button:disabled{opacity:.55;cursor:wait}
 <body>
 <header>
   <a href="../../index.html">← Back to Ranch Dashboard</a>
-  <h1>Pastures & Fencing</h1>
+  <h1>Ranch Property Map</h1>
   <p>Combined property map · Dirty Back 30 on the left · DNR Ranch on the right</p>
 </header>
 
@@ -80,7 +80,8 @@ button:disabled{opacity:.55;cursor:wait}
         <option value="pasture">Pasture boundary</option>
         <option value="fence">Fence segment</option>
         <option value="gate">Gate</option>
-        <option value="water">Water source</option>
+        <option value="building">Building / Barn</option>
+        <option value="hay_pen">Hay Pen</option>
       </select>
     </div>
     <button id="save">Save Map Changes</button>
@@ -97,7 +98,8 @@ button:disabled{opacity:.55;cursor:wait}
     <span><i class="dot" style="background:#9a632d"></i>Constructing</span>
     <span>Pasture boundaries: shaded outline</span>
     <span>Gate: brown marker</span>
-    <span>Water: blue marker</span>
+    <span>Buildings / barns: slate outline</span>
+    <span>Hay pens: gold outline</span>
   </div>
   <section class="details">
     <h2>Map Items</h2>
@@ -240,6 +242,12 @@ function featureStyle(feature) {
   if (p.kind === "pasture") {
     return {color:p.ranch === "db30" ? "#397a50" : "#bd9250",weight:3,fillOpacity:0.12};
   }
+  if (p.kind === "building") {
+    return {color:"#59636f",weight:3,fillColor:"#87919d",fillOpacity:0.28};
+  }
+  if (p.kind === "hay_pen") {
+    return {color:"#c28b24",weight:3,fillColor:"#e5bd62",fillOpacity:0.24};
+  }
   if (p.kind === "fence") {
     const colors = {good:"#2e8b57",attention:"#e1b52d",repair:"#c9473b",recent:"#328ac4",constructing:"#9a632d"};
     return {color:colors[p.condition] || "#e1b52d",weight:5};
@@ -286,7 +294,7 @@ function renderList() {
   const items = [];
   drawn.eachLayer(layer => items.push(layer.feature?.properties || {}));
   if (!items.length) {
-    box.innerHTML = '<div class="feature">No map items yet. Use the drawing tools to add a pasture, fence, or gate.</div>';
+    box.innerHTML = '<div class="feature">No map items yet. Use the drawing tools to add a pasture, fence, gate, building/barn, or hay pen.</div>';
     return;
   }
   box.innerHTML = "";
@@ -296,7 +304,8 @@ function renderList() {
     const ranchName = p.ranch === "db30" ? "Dirty Back 30" : "DNR Ranch";
     const assignmentText = p.kind === "pasture"
       ? " · " + (p.assignedFenceIds || []).length + " assigned fence(s)"
-      : "";
+      : (p.kind === "building" && p.buildingType ? " · " + p.buildingType : "") +
+        (p.kind === "hay_pen" && p.capacity ? " · Capacity: " + p.capacity : "");
     div.innerHTML = "<strong>" + escapeHtml(p.name || ("Unnamed " + p.kind)) + "</strong>" +
       escapeHtml(ranchName + " · " + (p.kind || "item") + (p.condition ? " · " + p.condition : "") + assignmentText);
     box.appendChild(div);
@@ -321,6 +330,18 @@ function editFeatureDetails(layer) {
     const notes = prompt("Notes / work needed", p.notes || "");
     if (notes !== null) p.notes = notes;
   } else {
+    if (p.kind === "building") {
+      const buildingType = prompt("Building type (barn, equipment shed, shop, etc.)", p.buildingType || "Barn");
+      if (buildingType !== null) p.buildingType = buildingType;
+      const dimensions = prompt("Approximate dimensions (optional)", p.dimensions || "");
+      if (dimensions !== null) p.dimensions = dimensions;
+    }
+    if (p.kind === "hay_pen") {
+      const capacity = prompt("Approximate hay capacity / bale count (optional)", p.capacity || "");
+      if (capacity !== null) p.capacity = capacity;
+    }
+    const condition = prompt("Condition (good, attention, repair) (optional)", p.condition || "");
+    if (condition !== null) p.condition = condition.toLowerCase();
     const notes = prompt("Notes (optional)", p.notes || "");
     if (notes !== null) p.notes = notes;
   }
@@ -499,9 +520,9 @@ async function initializeMapAndLoad() {
         const feature = event.layer.toGeoJSON();
         feature.properties = {
           kind,ranch,name:"",_dbId:crypto.randomUUID(),
-          condition:kind === "fence" ? "attention" : null,
+          condition:kind === "fence" ? "attention" : (kind === "building" || kind === "hay_pen" ? "good" : null),
           fenceType:"5-strand barbed wire",lastWorkDate:"",notes:"",
-          assignedFenceIds:[]
+          assignedFenceIds:[],buildingType:"",dimensions:"",capacity:""
         };
         const layer = addFeature(feature);
         editFeatureDetails(layer);
